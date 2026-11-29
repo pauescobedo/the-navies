@@ -1762,6 +1762,33 @@ function renderTranslationEditor() {
   contentEditor.querySelector('.editor-translation-more').hidden = !extraFields.childElementCount;
 }
 
+function changedTranslationFields(source, previous, translated) {
+  if (typeof source === 'string') {
+    return source !== previous || typeof translated !== 'string' || (source && !translated.trim())
+      ? source
+      : undefined;
+  }
+  const fields = Object.entries(source).flatMap(([key, value]) => {
+    const change = changedTranslationFields(value, previous?.[key], translated?.[key]);
+    return change === undefined ? [] : [[key, change]];
+  });
+  return fields.length ? Object.fromEntries(fields) : undefined;
+}
+
+function mergeTranslatedFields(existing, requested, translated) {
+  const merged = { ...existing };
+  for (const [key, value] of Object.entries(requested)) {
+    const result = translated?.[key];
+    if (typeof value === 'string') {
+      if (typeof result !== 'string' || (value && !result.trim())) throw new Error('missing_translation');
+      merged[key] = result;
+    } else {
+      merged[key] = mergeTranslatedFields(existing?.[key], value, result);
+    }
+  }
+  return merged;
+}
+
 async function translateEditorContent({ button = null, quiet = false } = {}) {
   const session = contentSession();
   if (!session) { setEditorStatus(editorText.expired); return false; }
@@ -1770,9 +1797,13 @@ async function translateEditorContent({ button = null, quiet = false } = {}) {
     button.textContent = editorText.translating;
   }
   setEditorStatus(editorText.translating);
-  const payload = translationSourceFromEditor();
+  const source = translationSourceFromEditor();
+  const nextTranslations = { ...editorTranslations };
   try {
     for (const target of Object.keys(translationLanguageNames)) {
+      const previous = editorTranslations[target];
+      const payload = changedTranslationFields(source, editorTranslationSource, previous);
+      if (!payload) continue;
       const response = await fetch(`${portalApiUrl}/translate`, {
         method:'POST',
         headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${session.token}` },
@@ -1780,15 +1811,10 @@ async function translateEditorContent({ button = null, quiet = false } = {}) {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.translation) throw new Error(result.error || 'translation_failed');
-      const previous = editorTranslations[target];
-      editorTranslations[target] = {
-        ...(previous?.live ? { live:previous.live } : {}),
-        ...result.translation,
-        concerts:{ ...previous?.concerts, ...result.translation.concerts },
-        locations:{ ...previous?.locations, ...result.translation.locations }
-      };
+      nextTranslations[target] = mergeTranslatedFields(previous, payload, result.translation);
     }
-    editorTranslationSource = structuredClone(payload);
+    editorTranslations = nextTranslations;
+    editorTranslationSource = source;
     renderTranslationEditor();
     refreshEditorDirty();
     if (!quiet) setEditorStatus(editorText.translated, true);
@@ -1802,12 +1828,6 @@ async function translateEditorContent({ button = null, quiet = false } = {}) {
       button.textContent = editorText.translateAll;
     }
   }
-}
-
-function translationsNeedRefresh() {
-  const source = translationSourceFromEditor();
-  const allLanguagesPresent = Object.keys(translationLanguageNames).every((language) => editorTranslations[language]);
-  return !allLanguagesPresent || JSON.stringify(source) !== JSON.stringify(editorTranslationSource || {});
 }
 
 function populateEditor() {
@@ -2004,6 +2024,8 @@ function populateEditor() {
   songList.replaceChildren(...editorSongDrafts[editorSpaceEnsemble].map(songEditorRow));
   linkList.replaceChildren(...editorEnsembleLinkDrafts[editorSpaceEnsemble].map(linkEditorRow));
   userList.replaceChildren(...editorUsers.map(userEditorRow));
+  // Older content may already have manual translations but no source snapshot.
+  if (!Object.keys(editorTranslationSource).length) editorTranslationSource = translationSourceFromEditor();
   renderTranslationEditor();
   renderLiveChapters();
   editorBaselineSnapshot = captureEditorSnapshot();
