@@ -544,3 +544,6 @@ body.route-space footer { background:linear-gradient(180deg,#eef3f4 0%,color-mix
 @media (max-width:900px) {
   .content-editor-status { top:calc(var(--status-top,0px) + 50px); right:var(--status-right,0px); }
 }
+
+.ensemble-switcher { scrollbar-width:none; }
+.ensemble-switcher::-webkit-scrollbar { display:none; }

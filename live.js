@@ -36,6 +36,10 @@
       <path d="M 55.09375 -61.640625 C 55.09375 -61.304688 54.972656 -61.019531 54.734375 -60.78125 C 54.503906 -60.550781 54.222656 -60.4375 53.890625 -60.4375 L 19.546875 -60.4375 C 19.203125 -60.4375 19.03125 -60.265625 19.03125 -59.921875 L 19.03125 -41.09375 C 19.03125 -40.757812 19.203125 -40.59375 19.546875 -40.59375 L 42.609375 -40.59375 C 42.941406 -40.59375 43.222656 -40.472656 43.453125 -40.234375 C 43.691406 -40.003906 43.8125 -39.71875 43.8125 -39.375 L 43.8125 -31.71875 C 43.8125 -31.382812 43.691406 -31.097656 43.453125 -30.859375 C 43.222656 -30.628906 42.941406 -30.515625 42.609375 -30.515625 L 19.546875 -30.515625 C 19.203125 -30.515625 19.03125 -30.347656 19.03125 -30.015625 L 19.03125 -10.578125 C 19.03125 -10.242188 19.203125 -10.078125 19.546875 -10.078125 L 53.890625 -10.078125 C 54.222656 -10.078125 54.503906 -9.957031 54.734375 -9.71875 C 54.972656 -9.476562 55.09375 -9.191406 55.09375 -8.859375 L 55.09375 -1.203125 C 55.09375 -0.867188 54.972656 -0.582031 54.734375 -0.34375 C 54.503906 -0.113281 54.222656 0 53.890625 0 L 8.5625 0 C 8.226562 0 7.941406 -0.113281 7.703125 -0.34375 C 7.472656 -0.582031 7.359375 -0.867188 7.359375 -1.203125 L 7.359375 -69.296875 C 7.359375 -69.628906 7.472656 -69.910156 7.703125 -70.140625 C 7.941406 -70.378906 8.226562 -70.5 8.5625 -70.5 L 53.890625 -70.5 C 54.222656 -70.5 54.503906 -70.378906 54.734375 -70.140625 C 54.972656 -69.910156 55.09375 -69.628906 55.09375 -69.296875 Z M 55.09375 -61.640625 "/></g></g></g></g></g>
   </svg>`;
   watchView.innerHTML = `<div class="live-picture"><video class="live-direct-video" crossorigin="anonymous" playsinline preload="metadata"></video>${channelLogo}<div class="live-buffering" hidden role="status" aria-label="${copy.loading}"><span class="live-spinner" aria-hidden="true"></span></div><div class="live-overlay"><button class="live-watch-back" type="button">← ${backLabel}</button><div class="live-heading"><small>NVA LIVE</small><h1>${concert.title}</h1></div></div><div class="live-transport"><div class="live-chapter-control"><button type="button" class="live-chapters-toggle" aria-expanded="false">${chapterLabel} <span aria-hidden="true">›</span></button><div class="live-chapters" hidden></div></div><button type="button" data-toggle aria-label="${copy.pause}">${icon('pause')}</button><span class="live-clock">0:00</span><input type="range" data-seek min="0" max="100" value="0" aria-label="${copy.progress}"><button type="button" data-mute aria-label="${copy.mute}">${icon('volume')}</button><input type="range" data-volume min="0" max="100" value="100" aria-label="${copy.volume}"><button type="button" data-fullscreen aria-label="${copy.fullscreen}">${icon('expand')}</button></div></div>`;
+  const mobileControls = document.createElement('div');
+  mobileControls.className = 'live-mobile-controls';
+  mobileControls.innerHTML = `<button type="button" data-mobile-skip="-5" aria-label="${copy.back.replace('10', '5')}">${icon('back')}<span aria-hidden="true">5</span></button><button type="button" data-mobile-play aria-label="${copy.play}">${icon('play')}</button><button type="button" data-mobile-skip="5" aria-label="${copy.forward.replace('10', '5')}">${icon('forward')}<span aria-hidden="true">5</span></button>`;
+  watchView.querySelector('.live-picture').append(mobileControls);
   document.body.append(watchView);
   const video = watchView.querySelector('video');
   const localPreview = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -79,19 +83,88 @@
     try { const response=await fetch(endpoint,{headers:{Authorization:`Bearer ${token()}`},cache:'no-store'});if(response.ok)return Number((await response.json()).seconds)||local; } catch {}
     return local;
   }
-  const show=()=>{if(driveFrame)return;clearTimeout(hideTimer);watchView.classList.remove('controls-asleep');hideTimer=setTimeout(()=>{chapterList.hidden=true;chapterToggle.setAttribute('aria-expanded','false');watchView.classList.add('controls-asleep');},3000);};
-  ['pointermove','pointerdown','keydown'].forEach(name=>watchView.addEventListener(name,show));
+  const mobileLayout = window.matchMedia('(max-width:600px), (pointer:coarse)');
+  const controlsHidden = () => watchView.classList.contains('controls-asleep');
+  function hideControls() {
+    clearTimeout(hideTimer);
+    chapterList.hidden = true;
+    chapterToggle.setAttribute('aria-expanded','false');
+    watchView.classList.add('controls-asleep');
+  }
+  function show() {
+    if (driveFrame) return;
+    clearTimeout(hideTimer);
+    watchView.classList.remove('controls-asleep');
+    hideTimer = setTimeout(hideControls, 3000);
+  }
+  function toggleControls() {
+    if (controlsHidden()) show();
+    else hideControls();
+  }
+  for (const name of ['pointermove','pointerdown']) {
+    watchView.addEventListener(name, event => {
+      if (event.pointerType !== 'touch' && !mobileLayout.matches) show();
+    });
+  }
+  watchView.addEventListener('keydown', show);
   chapterToggle.onclick=()=>{chapterList.hidden=!chapterList.hidden;chapterToggle.setAttribute('aria-expanded',String(!chapterList.hidden));show();};
   function renderChapters() { chapterList.replaceChildren(...chapters.map(([name,seconds])=>{const button=document.createElement('button');button.type='button';button.textContent=name;button.onclick=()=>{setBuffering(true);showSeekPosition(seconds);video.currentTime=seconds;chapterList.hidden=true;chapterToggle.setAttribute('aria-expanded','false');show();};return button;})); }
   renderChapters();
   fetch(`${String(window.NAVIES_ADMIN_API_URL || '').replace(/\/$/,'')}/content`,{cache:'no-store'}).then(response=>response.json()).then(result=>{const saved=result.content?.home?.live?.chapters;if(Array.isArray(saved)){chapters=saved.map(item=>[item.title,item.seconds]);renderChapters();}}).catch(()=>{});
   const setBuffering = (visible) => { buffering.hidden = !visible; };
-  const syncPlayButton = () => { playButton.innerHTML=icon(video.paused?'play':'pause'); playButton.setAttribute('aria-label',video.paused?copy.play:copy.pause); };
+  const mobilePlayButton = mobileControls.querySelector('[data-mobile-play]');
+  const syncPlayButton = () => {
+    for (const button of [playButton, mobilePlayButton]) {
+      button.innerHTML = icon(video.paused ? 'play' : 'pause');
+      button.setAttribute('aria-label', video.paused ? copy.play : copy.pause);
+    }
+  };
   const togglePlayback = () => video.paused ? video.play().catch(()=>{}) : video.pause();
-  playButton.onclick=togglePlayback;
-  watchView.querySelector('.live-picture').addEventListener('click',event=>{
-    if(driveFrame || event.target.closest('button,input,.live-chapters'))return;
-    togglePlayback();
+  function skipVideo(seconds) {
+    if (Number.isFinite(video.duration)) {
+      video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + seconds));
+    }
+  }
+  for (const button of [playButton, mobilePlayButton]) {
+    button.onclick = () => { togglePlayback(); show(); };
+  }
+  mobileControls.querySelectorAll('[data-mobile-skip]').forEach(button => {
+    button.onclick = () => { skipVideo(Number(button.dataset.mobileSkip)); show(); };
+  });
+  const picture = watchView.querySelector('.live-picture');
+  const onVideoSurface = event => !driveFrame && !event.target.closest('button,input,.live-chapters');
+  const doubleTapDelay = 290;
+  let tapStart, pendingTap, lastTouchTap = -Infinity;
+
+  picture.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'touch' || !event.isPrimary || !onVideoSurface(event)) return;
+    tapStart = { id:event.pointerId, x:event.clientX, y:event.clientY };
+  });
+  picture.addEventListener('pointercancel', () => { tapStart = null; });
+  picture.addEventListener('pointerup', event => {
+    if (tapStart?.id !== event.pointerId) return;
+    const start = tapStart;
+    tapStart = null;
+    lastTouchTap = performance.now();
+    if (!onVideoSurface(event) || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 18) return;
+    const bounds = picture.getBoundingClientRect();
+    const direction = event.clientX < bounds.left + bounds.width / 2 ? -1 : 1;
+    if (pendingTap?.direction === direction) {
+      clearTimeout(pendingTap.timer);
+      pendingTap = null;
+      skipVideo(direction * 5);
+      return;
+    }
+    if (pendingTap) clearTimeout(pendingTap.timer);
+    pendingTap = { direction, timer:setTimeout(() => {
+      pendingTap = null;
+      if (!watchView.hidden && !driveFrame) toggleControls();
+    }, doubleTapDelay) };
+  });
+  picture.addEventListener('click', event => {
+    if (!onVideoSurface(event) || event.pointerType === 'touch' || performance.now() - lastTouchTap < 450) return;
+    if (mobileLayout.matches) toggleControls();
+    else togglePlayback();
   });
   video.onplay=()=>{syncPlayButton();if(video.readyState<3)setBuffering(true);};
   video.onpause=()=>{syncPlayButton();setBuffering(false);};
@@ -126,12 +199,64 @@
   }
 
   video.onerror = openDrivePreview;
-  seek.addEventListener('pointerdown',()=>{scrubbing=true;resumeAfterScrub=!video.paused;if(resumeAfterScrub)video.pause();show();});
-  seek.oninput=()=>{if(!scrubbing){scrubbing=true;resumeAfterScrub=!video.paused;if(resumeAfterScrub)video.pause();}showSeekPosition(Number(seek.value));show();};
-  seek.onchange=()=>{const target=Number(seek.value);scrubbing=false;showSeekPosition(target);if(Number.isFinite(video.duration)){setBuffering(true);video.currentTime=target;if(resumeAfterScrub)video.play().catch(()=>{});}resumeAfterScrub=false;show();};
-  seek.addEventListener('pointercancel',()=>{scrubbing=false;seek.value=video.currentTime;showSeekPosition(video.currentTime);if(resumeAfterScrub)video.play().catch(()=>{});resumeAfterScrub=false;});
+  function bindRangeDrag(input, { start, update, finish }) {
+    let pointerId = null;
+    const readPosition = event => {
+      const bounds = input.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
+      input.value = String(ratio * Number(input.max));
+      update();
+    };
+    input.addEventListener('pointerdown', event => {
+      if (pointerId !== null || event.button !== 0) return;
+      event.preventDefault();
+      pointerId = event.pointerId;
+      input.setPointerCapture(pointerId);
+      start?.();
+      readPosition(event);
+    });
+    input.addEventListener('pointermove', event => {
+      if (event.pointerId === pointerId) readPosition(event);
+    });
+    input.addEventListener('pointerup', event => {
+      if (event.pointerId !== pointerId) return;
+      readPosition(event);
+      pointerId = null;
+      finish?.(false);
+    });
+    const cancel = event => {
+      if (event.pointerId !== pointerId) return;
+      pointerId = null;
+      finish?.(true);
+    };
+    input.addEventListener('pointercancel', cancel);
+    input.addEventListener('lostpointercapture', cancel);
+  }
+
+  const previewSeek = () => { showSeekPosition(Number(seek.value)); show(); };
+  function finishSeek(cancelled = false) {
+    if (!scrubbing && cancelled) return;
+    scrubbing = false;
+    if (cancelled || !Number.isFinite(video.duration)) seek.value = video.currentTime;
+    else video.currentTime = Number(seek.value);
+    previewSeek();
+    if (resumeAfterScrub && !watchView.hidden) video.play().catch(()=>{});
+    resumeAfterScrub = false;
+  }
+  bindRangeDrag(seek, {
+    start:() => {
+      scrubbing = true;
+      resumeAfterScrub = !video.paused;
+      if (resumeAfterScrub) video.pause();
+    },
+    update:previewSeek,
+    finish:finishSeek
+  });
+  seek.oninput = previewSeek;
+  seek.onchange = () => finishSeek();
   const syncVolume = () => {volume.style.setProperty('--range-progress',`${video.muted?0:Number(volume.value)}%`);mute.innerHTML=icon(video.muted||Number(volume.value)===0?'muted':'volume');mute.setAttribute('aria-label',video.muted?copy.sound:copy.mute);};
   volume.oninput=()=>{video.volume=Number(volume.value)/100;video.muted=Number(volume.value)===0;syncVolume();show();};
+  bindRangeDrag(volume, { update:volume.oninput });
   mute.onclick=()=>{video.muted=!video.muted;syncVolume();show();};
   syncVolume();
   const fullscreenButton = watchView.querySelector('[data-fullscreen]');
@@ -145,12 +270,17 @@
       ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h5V3m13 5h-5V3M3 16h5v5m13-5h-5v5"/></svg>'
       : icon('expand');
   });
-  document.addEventListener('keydown',event=>{if(watchView.hidden||driveFrame||event.altKey||event.ctrlKey||event.metaKey||event.target.closest('input:not([type=range]),textarea,[contenteditable=true]'))return;if(event.code==='Space'){event.preventDefault();playButton.click();}if(event.code==='ArrowRight'){event.preventDefault();video.currentTime+=5;}if(event.code==='ArrowLeft'){event.preventDefault();video.currentTime=Math.max(0,video.currentTime-5);}if(event.code==='ArrowUp'){event.preventDefault();volume.value=Math.min(100,Number(volume.value)+5);volume.oninput();}if(event.code==='ArrowDown'){event.preventDefault();volume.value=Math.max(0,Number(volume.value)-5);volume.oninput();}});
+  document.addEventListener('keydown',event=>{if(watchView.hidden||driveFrame||event.altKey||event.ctrlKey||event.metaKey||event.target.closest('input:not([type=range]),textarea,[contenteditable=true]'))return;if(event.target.matches('input[type=range]')&&event.code.startsWith('Arrow'))return;if(event.code==='Space'){event.preventDefault();playButton.click();}if(event.code==='ArrowRight'){event.preventDefault();video.currentTime+=5;}if(event.code==='ArrowLeft'){event.preventDefault();video.currentTime=Math.max(0,video.currentTime-5);}if(event.code==='ArrowUp'){event.preventDefault();volume.value=Math.min(100,Number(volume.value)+5);volume.oninput();}if(event.code==='ArrowDown'){event.preventDefault();volume.value=Math.max(0,Number(volume.value)-5);volume.oninput();}});
   function close() {
     persist();
     watchView.hidden = true;
     clearTimeout(sourceTimer);
     clearTimeout(hideTimer);
+    if (pendingTap) clearTimeout(pendingTap.timer);
+    pendingTap = null;
+    tapStart = null;
+    scrubbing = false;
+    resumeAfterScrub = false;
     video.pause();
     setBuffering(false);
     video.removeAttribute('src');
