@@ -39,7 +39,10 @@
   const mobileControls = document.createElement('div');
   mobileControls.className = 'live-mobile-controls';
   mobileControls.innerHTML = `<button type="button" data-mobile-skip="-5" aria-label="${copy.back.replace('10', '5')}">${icon('back')}<span aria-hidden="true">5</span></button><button type="button" data-mobile-play aria-label="${copy.play}">${icon('play')}</button><button type="button" data-mobile-skip="5" aria-label="${copy.forward.replace('10', '5')}">${icon('forward')}<span aria-hidden="true">5</span></button>`;
-  watchView.querySelector('.live-picture').append(mobileControls);
+  const skipFeedback = document.createElement('div');
+  skipFeedback.className = 'live-skip-feedback';
+  skipFeedback.setAttribute('aria-hidden', 'true');
+  watchView.querySelector('.live-picture').append(mobileControls, skipFeedback);
   document.body.append(watchView);
   const video = watchView.querySelector('video');
   const localPreview = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -121,9 +124,16 @@
   };
   const togglePlayback = () => video.paused ? video.play().catch(()=>{}) : video.pause();
   function skipVideo(seconds) {
-    if (Number.isFinite(video.duration)) {
-      video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + seconds));
-    }
+    if (!Number.isFinite(video.duration)) return;
+    const nextTime = Math.max(0, Math.min(video.duration, video.currentTime + seconds));
+    if (nextTime === video.currentTime) return;
+    video.currentTime = nextTime;
+    if (!mobileLayout.matches) return;
+    skipFeedback.dataset.side = seconds < 0 ? 'left' : 'right';
+    skipFeedback.textContent = seconds < 0 ? '−5 s' : '+5 s';
+    skipFeedback.classList.remove('is-active');
+    void skipFeedback.offsetWidth;
+    skipFeedback.classList.add('is-active');
   }
   for (const button of [playButton, mobilePlayButton]) {
     button.onclick = () => { togglePlayback(); show(); };
@@ -279,6 +289,7 @@
     if (pendingTap) clearTimeout(pendingTap.timer);
     pendingTap = null;
     tapStart = null;
+    skipFeedback.classList.remove('is-active');
     scrubbing = false;
     resumeAfterScrub = false;
     video.pause();
