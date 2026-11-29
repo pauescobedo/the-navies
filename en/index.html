@@ -18,7 +18,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <meta name="navies-build" content="20261112-301">
+  <meta name="navies-build" content="20261128-351">
   <title>The Navies</title>
   <link rel="canonical" href="https://thenavies.com/en/">
   <link rel="alternate" hreflang="x-default" href="https://thenavies.com/">
@@ -81,21 +81,21 @@
   <style>html:not(.nav-ready) #main-nav>a::after{opacity:0!important}html.countdown-entry,html.countdown-entry body{background:#17304a!important}html.countdown-entry .countdown-landing{position:fixed;inset:0;background:#17304a}html.countdown-entry.countdown-entering .countdown-landing>*{visibility:hidden}@media(max-width:900px){html:not(.nav-ready) #main-nav{display:none!important}}</style>
   <script>if('scrollRestoration'in history)history.scrollRestoration='manual';if(location.hash==='#edicion'||location.hash==='#edicion-del-sitio')document.documentElement.classList.add('editor-route-pending')</script>
   <script>try{const n=performance.getEntriesByType('navigation')[0],r=n&&n.type==='reload',c=!location.hash||location.hash==='#countdown',i=sessionStorage.getItem('the-navies-internal-navigation')==='1',v=sessionStorage.getItem('the-navies-countdown-revealed')==='1',e=sessionStorage.getItem('the-navies-countdown-enabled');if(c&&e!=='0'){document.documentElement.classList.add('countdown-entry');if(r||!(i&&v))document.documentElement.classList.add('countdown-welcome','countdown-entering','countdown-preloading')}}catch(e){if(!location.hash&&sessionStorage.getItem('the-navies-countdown-enabled')!=='0')document.documentElement.classList.add('countdown-entry','countdown-welcome','countdown-entering','countdown-preloading')}</script>
-  <script>(async()=>{try{const p=location.pathname,b=/bot|crawler|spider|slurp|bingpreview|google-inspectiontool/i.test(navigator.userAgent);if(location.protocol==='file:'||b||!(p==='/'||p.endsWith('/index.html')))return;sessionStorage.removeItem('the-navies-countdown-revealed');const a=['ca','es','en','fr','it'],m=localStorage.getItem('the-navies-language-manual')==='1',s=localStorage.getItem('the-navies-language');let f='es';try{const r=await fetch('https://the-navies-admin.pau-escobedo04.workers.dev/content',{cache:'no-store'}),j=await r.json(),g=j.content?.home?.settings||{};if(a.includes(g.fallbackLanguage))f=g.fallbackLanguage;localStorage.setItem('the-navies-fallback-language',f);sessionStorage.setItem('the-navies-countdown-enabled',g.countdownEnabled===false?'0':'1')}catch(e){f=a.includes(localStorage.getItem('the-navies-fallback-language'))?localStorage.getItem('the-navies-fallback-language'):'es'}const d=[navigator.language,...(navigator.languages||[])].filter(Boolean).map(x=>x.toLowerCase().split('-')[0]).find(x=>a.includes(x))||f,l=m&&a.includes(s)?s:d;location.replace(`/${l}/${location.hash||''}`)}catch(e){}})()</script>
-  <script>try{const b=document.querySelector('meta[name="navies-build"]').content;fetch(`${location.pathname}?comprobar=${Date.now()}`,{cache:'no-store'}).then(r=>r.text()).then(h=>{const n=h.match(/<meta name="navies-build" content="([^"]+)"/)?.[1];if(n&&n!==b){const u=new URL(location.href);u.searchParams.set('version',n);location.replace(u)}}).catch(()=>{})}catch(e){}</script>
-  <script>try{const c={spring:'#F4A7C1',summer:'#FFD76A',autumn:'#C77B52',winter:'#A8DADC'},n=performance.getEntriesByType('navigation')[0],i=sessionStorage.getItem('the-navies-internal-navigation')==='1',k=i||(n&&n.type==='back_forward');sessionStorage.removeItem('the-navies-internal-navigation');if(!k)localStorage.removeItem('the-navies-season');const s=k&&localStorage.getItem('the-navies-season')||'autumn';window.__naviesInitialSeason=c[s]?s:'autumn';document.documentElement.dataset.season=window.__naviesInitialSeason;document.documentElement.style.setProperty('--accent',c[window.__naviesInitialSeason])}catch(e){document.documentElement.dataset.season='autumn'}</script>
+  <script>try{const c={spring:'#F4A7C1',summer:'#FFD76A',autumn:'#C77B52',winter:'#A8DADC'},g=JSON.parse(localStorage.getItem('navies-site-settings')||'{}'),i=sessionStorage.getItem('the-navies-internal-navigation')==='1';sessionStorage.removeItem('the-navies-internal-navigation');const l=sessionStorage.getItem('the-navies-language-season');sessionStorage.removeItem('the-navies-language-season');window.__naviesLanguageSeason=Boolean(c[l]);const s=(c[l]&&l)||(i&&localStorage.getItem('the-navies-season'))||g.defaultSeason||'autumn';window.__naviesInitialSeason=c[s]?s:'autumn';document.documentElement.dataset.season=window.__naviesInitialSeason;document.documentElement.style.setProperty('--accent',c[window.__naviesInitialSeason])}catch(e){document.documentElement.dataset.season='autumn'}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="preload" href="../script.js?v=20261120-344" as="script">
   <link rel="stylesheet" href="../styles.css?v=20261112-293">
-  <link rel="stylesheet" href="../subpages.css?v=20261116-343">
+  <link rel="stylesheet" href="../subpages.css?v=20261129-387">
   <link rel="stylesheet" href="../musync.css?v=20261113-325">
-  <script defer src="../script.js?v=20261120-344"></script>
-  <script defer src="../admin-config.js?v=20261111-210"></script>
+  <link rel="stylesheet" href="../live.css?v=20261129-393">
+  <script defer src="../script.js?v=20261129-390"></script>
+  <script defer src="../admin-config.js?v=20261129-392"></script>
   <script defer src="../admin.js?v=20261116-337"></script>
-  <script defer src="../portal.js?v=20261120-344"></script>
-  <script defer src="../musync.js?v=20261113-326"></script>
+  <script defer src="../portal.js?v=20261129-387"></script>
+  <script defer src="../musync.js?v=20261129-381"></script>
+  <script defer src="../live.js?v=20261129-391"></script>
 </head>
 <body>
   <div class="noise" aria-hidden="true"></div>
@@ -167,9 +167,11 @@
     <h1 class="brand-heading brand-center"><a class="brand" href="#inicio" data-route="home" aria-label="The Navies, inicio">THE NAVIES<span aria-hidden="true">.</span></a></h1>
     <nav id="main-nav" aria-label="Navegación principal">
       <a href="#inicio" data-route="home" data-i18n="navHome">Home</a>
-      <a href="#navies-live" data-route="navies-live" data-i18n="navVideos">Navies Live</a>
+      <a href="#nva-live" data-route="nva-live" data-i18n="navVideos">NVA Live</a>
       <a href="#navy" data-route="espacio-navy" data-i18n="navSpace">Navy Space</a>
+      <a href="#musync" data-route="musync" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12a6 6 0 0 1 6-6m6 6a6 6 0 0 1-6 6"/></svg><span>Musync</span></a>
     </nav>
+    <script>try{const a=JSON.parse(localStorage.getItem('navies-member-auth')||'null'),m=a?.member?.username&&a?.token&&a.expiresAt>Date.now();if(m)document.querySelector('#main-nav [data-route="musync"]').hidden=false}catch(e){}</script>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
       <span></span><span></span><span></span><span class="sr-only">Abrir menú</span>
     </button>
@@ -305,8 +307,8 @@
   </main>
 
 
-  <section class="page-view subpage media-page" id="page-navies-live" data-page-view="navies-live" hidden>
-    <div class="view-main"><section class="tv-coming-soon reveal"><p class="eyebrow light"><span></span> NAVIES LIVE</p><h1 data-i18n-html="tvSoonTitle">We’re tuning<br><em>the screen.</em></h1><p data-i18n="tvSoonCopy">The first videos from The Navies will be here soon.</p><span class="tv-signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></section></div>
+  <section class="page-view subpage media-page" id="page-nva-live" data-page-view="nva-live" hidden>
+    <div class="view-main live-home" id="live-home"></div>
   </section>
 
   <section class="page-view subpage space-page" id="page-espacio-navy" data-page-view="espacio-navy" hidden>
@@ -315,7 +317,8 @@
     </div>
     <section class="member-dashboard" id="member-dashboard" hidden>
       <div class="dashboard-bar reveal"><div><p class="eyebrow"><span></span><span data-i18n="memberArea">Member space</span></p><h2><span data-i18n="hello">Hello</span>, <span id="member-name">Navy</span></h2></div></div>
-      <div class="dashboard-grid">
+      <p data-navy-loading role="status"></p>
+      <div class="dashboard-grid" hidden>
         <article class="private-card repertoire-card reveal">
           <div class="card-heading"><div><p class="card-kicker">21 NOV · 2026</p><h3 data-i18n="sagreraFestName">La Sagrera Neighbourhood Festival 2026</h3></div><span class="concert-status" data-i18n="nextShow">Next show</span></div>
           <p data-i18n="concertScoresCopy">Scores and materials organised around the concert setlist.</p>
@@ -330,7 +333,7 @@
           </div>
         </article>
         <article class="private-card calendar-card reveal">
-          <div class="card-heading"><div><p class="card-kicker">OCT — NOV · 2026</p><h3 data-i18n="importantDates">Important dates</h3></div></div>
+          <div class="card-heading"><div><p class="card-kicker">NOV — DIC · 2026</p><h3 data-i18n="importantDates">Important dates</h3></div></div>
           <p data-i18n="calendarCopy">Rehearsals and performances scheduled for the La Sagrera neighbourhood festival.</p>
           <div class="event-list">
             <div class="event-item"><time datetime="2026-10-16"><strong>16</strong><span>OCT</span></time><div><b data-i18n="rehearsal">Rehearsal</b><small data-i18n="rehearsalTime">17:30h</small></div></div>

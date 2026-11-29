@@ -33,11 +33,11 @@ Object.assign(editorText, ({
   es:{ saveTranslate:'Guardar y traducir' }, ca:{ saveTranslate:'Desar i traduir' }, en:{ saveTranslate:'Save and translate' }, fr:{ saveTranslate:'Enregistrer et traduire' }, it:{ saveTranslate:'Salva e traduci' }
 }[portalLanguage] || {}));
 Object.assign(editorText, ({
-  es:{ live:'Navies Live', liveTitle:'Título de Navies Live', liveDescription:'Descripción de Navies Live', socialNetworks:'Redes sociales', socialNetworksCopy:'Enlaces públicos mostrados en la página de Inicio.', addSocial:'Añadir red', dialogTitle:'Título interior', socialLabel:'Texto del enlace', socialUrl:'Enlace personal', siteEditing:'Edición del Sitio', general:'Ajustes generales', generalCopy:'Preferencias comunes para toda la web.', defaultSeason:'Tema predeterminado', initialPlayback:'Primera canción del reproductor', randomPlayback:'Aleatoria', customPlayback:'Canción personalizada', initialSong:'Canción inicial', countdownSetting:'Landing y cuenta atrás', enabled:'Activada', disabled:'Desactivada', initialVolume:'Volumen inicial', lowVolume:'Bajo', mediumVolume:'Medio', highVolume:'Alto', fallbackLanguage:'Idioma de respaldo', faviconMode:'Icono de la pestaña', dynamicFavicon:'Dinámico · color estacional', staticFavicon:'Estático · punto verde', saveBeforeExit:'Hay cambios sin guardar. ¿Quieres guardarlos antes de salir?', singer:'Cantante' },
-  ca:{ live:'Navies Live', liveTitle:'Títol de Navies Live', liveDescription:'Descripció de Navies Live', socialNetworks:'Xarxes socials', socialNetworksCopy:'Enllaços públics mostrats a la pàgina d’Inici.', addSocial:'Afegir xarxa', dialogTitle:'Títol interior', socialLabel:'Text de l’enllaç', socialUrl:'Enllaç personal', siteEditing:'Edició del Lloc', general:'Configuració general', generalCopy:'Preferències comunes per a tot el web.', defaultSeason:'Tema predeterminat', initialPlayback:'Primera cançó del reproductor', randomPlayback:'Aleatòria', customPlayback:'Cançó personalitzada', initialSong:'Cançó inicial', countdownSetting:'Landing i compte enrere', enabled:'Activat', disabled:'Desactivat', initialVolume:'Volum inicial', lowVolume:'Baix', mediumVolume:'Mitjà', highVolume:'Alt', fallbackLanguage:'Idioma de reserva', faviconMode:'Icona de la pestanya', dynamicFavicon:'Dinàmica · color estacional', staticFavicon:'Estàtica · punt verd', saveBeforeExit:'Hi ha canvis sense desar. Vols desar-los abans de sortir?', singer:'Cantant' },
-  en:{ live:'Navies Live', liveTitle:'Navies Live title', liveDescription:'Navies Live description', socialNetworks:'Social media', socialNetworksCopy:'Public links shown on the Home page.', addSocial:'Add social link', dialogTitle:'Inner title', socialLabel:'Link text', socialUrl:'Personal link', siteEditing:'Site Editing', general:'General settings', generalCopy:'Shared preferences for the whole website.', defaultSeason:'Default theme', initialPlayback:'First player track', randomPlayback:'Random', customPlayback:'Custom track', initialSong:'First track', countdownSetting:'Landing and countdown', enabled:'Enabled', disabled:'Disabled', initialVolume:'Initial volume', lowVolume:'Low', mediumVolume:'Medium', highVolume:'High', fallbackLanguage:'Fallback language', faviconMode:'Browser tab icon', dynamicFavicon:'Dynamic · seasonal colour', staticFavicon:'Static · green dot', saveBeforeExit:'There are unsaved changes. Save them before leaving?', singer:'Singer' },
-  fr:{ live:'Navies Live', liveTitle:'Titre de Navies Live', liveDescription:'Description de Navies Live', socialNetworks:'Réseaux sociaux', socialNetworksCopy:'Liens publics affichés sur la page d’accueil.', addSocial:'Ajouter un réseau', dialogTitle:'Titre intérieur', socialLabel:'Texte du lien', socialUrl:'Lien personnel', siteEditing:'Édition du Site', general:'Réglages généraux', generalCopy:'Préférences communes à tout le site.', defaultSeason:'Thème par défaut', initialPlayback:'Premier morceau du lecteur', randomPlayback:'Aléatoire', customPlayback:'Morceau personnalisé', initialSong:'Morceau initial', countdownSetting:'Accueil et compte à rebours', enabled:'Activé', disabled:'Désactivé', initialVolume:'Volume initial', lowVolume:'Faible', mediumVolume:'Moyen', highVolume:'Élevé', fallbackLanguage:'Langue de secours', faviconMode:'Icône de l’onglet', dynamicFavicon:'Dynamique · couleur saisonnière', staticFavicon:'Statique · point vert', saveBeforeExit:'Des modifications ne sont pas enregistrées. Les enregistrer avant de quitter ?', singer:'Chanteuse' },
-  it:{ live:'Navies Live', liveTitle:'Titolo di Navies Live', liveDescription:'Descrizione di Navies Live', socialNetworks:'Social media', socialNetworksCopy:'Link pubblici mostrati nella pagina Home.', addSocial:'Aggiungi social', dialogTitle:'Titolo interno', socialLabel:'Testo del link', socialUrl:'Link personale', siteEditing:'Modifica del Sito', general:'Impostazioni generali', generalCopy:'Preferenze comuni per tutto il sito.', defaultSeason:'Tema predefinito', initialPlayback:'Primo brano del lettore', randomPlayback:'Casuale', customPlayback:'Brano personalizzato', initialSong:'Brano iniziale', countdownSetting:'Landing e conto alla rovescia', enabled:'Attivato', disabled:'Disattivato', initialVolume:'Volum iniziale', lowVolume:'Basso', mediumVolume:'Medio', highVolume:'Alto', fallbackLanguage:'Lingua di riserva', faviconMode:'Icona della scheda', dynamicFavicon:'Dinamica · colore stagionale', staticFavicon:'Statica · punto verde', saveBeforeExit:'Ci sono modifiche non salvate. Vuoi salvarle prima di uscire?', singer:'Cantante' }
+  es:{ live:'NVA Live', liveTitle:'Título de NVA Live', liveDescription:'Descripción de NVA Live', socialNetworks:'Redes sociales', socialNetworksCopy:'Enlaces públicos mostrados en la página de Inicio.', addSocial:'Añadir red', dialogTitle:'Título interior', socialLabel:'Texto del enlace', socialUrl:'Enlace personal', siteEditing:'Edición del Sitio', general:'Ajustes generales', generalCopy:'Preferencias comunes para toda la web.', defaultSeason:'Tema predeterminado', initialPlayback:'Primera canción del reproductor', randomPlayback:'Aleatoria', customPlayback:'Canción personalizada', initialSong:'Canción inicial', countdownSetting:'Landing y cuenta atrás', enabled:'Activada', disabled:'Desactivada', initialVolume:'Volumen inicial', lowVolume:'Bajo', mediumVolume:'Medio', highVolume:'Alto', fallbackLanguage:'Idioma de respaldo', faviconMode:'Icono de la pestaña', dynamicFavicon:'Dinámico · color estacional', staticFavicon:'Estático · punto verde', saveBeforeExit:'Hay cambios sin guardar. ¿Quieres guardarlos antes de salir?', singer:'Cantante' },
+  ca:{ live:'NVA Live', liveTitle:'Títol de NVA Live', liveDescription:'Descripció de NVA Live', socialNetworks:'Xarxes socials', socialNetworksCopy:'Enllaços públics mostrats a la pàgina d’Inici.', addSocial:'Afegir xarxa', dialogTitle:'Títol interior', socialLabel:'Text de l’enllaç', socialUrl:'Enllaç personal', siteEditing:'Edició del Lloc', general:'Configuració general', generalCopy:'Preferències comunes per a tot el web.', defaultSeason:'Tema predeterminat', initialPlayback:'Primera cançó del reproductor', randomPlayback:'Aleatòria', customPlayback:'Cançó personalitzada', initialSong:'Cançó inicial', countdownSetting:'Landing i compte enrere', enabled:'Activat', disabled:'Desactivat', initialVolume:'Volum inicial', lowVolume:'Baix', mediumVolume:'Mitjà', highVolume:'Alt', fallbackLanguage:'Idioma de reserva', faviconMode:'Icona de la pestanya', dynamicFavicon:'Dinàmica · color estacional', staticFavicon:'Estàtica · punt verd', saveBeforeExit:'Hi ha canvis sense desar. Vols desar-los abans de sortir?', singer:'Cantant' },
+  en:{ live:'NVA Live', liveTitle:'NVA Live title', liveDescription:'NVA Live description', socialNetworks:'Social media', socialNetworksCopy:'Public links shown on the Home page.', addSocial:'Add social link', dialogTitle:'Inner title', socialLabel:'Link text', socialUrl:'Personal link', siteEditing:'Site Editing', general:'General settings', generalCopy:'Shared preferences for the whole website.', defaultSeason:'Default theme', initialPlayback:'First player track', randomPlayback:'Random', customPlayback:'Custom track', initialSong:'First track', countdownSetting:'Landing and countdown', enabled:'Enabled', disabled:'Disabled', initialVolume:'Initial volume', lowVolume:'Low', mediumVolume:'Medium', highVolume:'High', fallbackLanguage:'Fallback language', faviconMode:'Browser tab icon', dynamicFavicon:'Dynamic · seasonal colour', staticFavicon:'Static · green dot', saveBeforeExit:'There are unsaved changes. Save them before leaving?', singer:'Singer' },
+  fr:{ live:'NVA Live', liveTitle:'Titre de NVA Live', liveDescription:'Description de NVA Live', socialNetworks:'Réseaux sociaux', socialNetworksCopy:'Liens publics affichés sur la page d’accueil.', addSocial:'Ajouter un réseau', dialogTitle:'Titre intérieur', socialLabel:'Texte du lien', socialUrl:'Lien personnel', siteEditing:'Édition du Site', general:'Réglages généraux', generalCopy:'Préférences communes à tout le site.', defaultSeason:'Thème par défaut', initialPlayback:'Premier morceau du lecteur', randomPlayback:'Aléatoire', customPlayback:'Morceau personnalisé', initialSong:'Morceau initial', countdownSetting:'Accueil et compte à rebours', enabled:'Activé', disabled:'Désactivé', initialVolume:'Volume initial', lowVolume:'Faible', mediumVolume:'Moyen', highVolume:'Élevé', fallbackLanguage:'Langue de secours', faviconMode:'Icône de l’onglet', dynamicFavicon:'Dynamique · couleur saisonnière', staticFavicon:'Statique · point vert', saveBeforeExit:'Des modifications ne sont pas enregistrées. Les enregistrer avant de quitter ?', singer:'Chanteuse' },
+  it:{ live:'NVA Live', liveTitle:'Titolo di NVA Live', liveDescription:'Descrizione di NVA Live', socialNetworks:'Social media', socialNetworksCopy:'Link pubblici mostrati nella pagina Home.', addSocial:'Aggiungi social', dialogTitle:'Titolo interno', socialLabel:'Testo del link', socialUrl:'Link personale', siteEditing:'Modifica del Sito', general:'Impostazioni generali', generalCopy:'Preferenze comuni per tutto il sito.', defaultSeason:'Tema predefinito', initialPlayback:'Primo brano del lettore', randomPlayback:'Casuale', customPlayback:'Brano personalizzato', initialSong:'Brano iniziale', countdownSetting:'Landing e conto alla rovescia', enabled:'Attivato', disabled:'Disattivato', initialVolume:'Volum iniziale', lowVolume:'Basso', mediumVolume:'Medio', highVolume:'Alto', fallbackLanguage:'Lingua di riserva', faviconMode:'Icona della scheda', dynamicFavicon:'Dinamica · colore stagionale', staticFavicon:'Statica · punto verde', saveBeforeExit:'Ci sono modifiche non salvate. Vuoi salvarle prima di uscire?', singer:'Cantante' }
 }[portalLanguage] || {}));
 Object.assign(editorText, ({
   es:{ sessionInactivity:'Cierre por inactividad', inactivityHours:'Tiempo sin actividad', hours:'horas', day:'día', days:'días', comingSoonToggle:'Próximamente' },
@@ -127,12 +127,21 @@ const scoreLibrary = {
   'conjunt-de-cordes/calliope-house':[['violin','violi.pdf'],['viola','viola.pdf'],['chords','acords.pdf']]
 };
 
+const naviesdadSongs = [
+  ['all-i-want-for-christmas-is-you','All I Want for Christmas Is You'],
+  ['last-christmas','Last Christmas'],
+  ['santa-claus-rudolph','Santa Claus & Rudolph Are Comin’ to Town'],
+  ['have-you-ever-seen-the-snow','Have You Ever Seen the Snow?'],
+  ['medley-final','Medley Final'],
+  ['all-i-want-for-christmas-is-you-reprise','All I Want for Christmas Is You - Reprise']
+].map(([id, title]) => ({ id:`naviesdad/${id}`, title }));
+naviesdadSongs.forEach(({id}) => { scoreLibrary[id] = []; });
 const auxiliarySongIds = new Set(Object.keys(scoreLibrary).filter((id) => id.includes('/')));
 const ensembleCopies = {
   es:{ strings:'Conjunto de Cuerdas' }, ca:{ strings:'Conjunt de Cordes' }, en:{ strings:'String Ensemble' }, fr:{ strings:'Ensemble à cordes' }, it:{ strings:'Ensemble d’archi' }
 };
 const ensembleCopy = ensembleCopies[portalLanguage] || ensembleCopies.es;
-const editorEnsembleNames = { 'the-navies':'The Navies', 'cor-band':'Cor-Band', strings:ensembleCopy.strings };
+const editorEnsembleNames = { 'the-navies':'The Navies', 'cor-band':'Cor-Band', strings:ensembleCopy.strings, naviesdad:'Naviesdad' };
 const repertoireTitle = document.querySelector('.repertoire-card .card-heading h3');
 if (repertoireTitle) repertoireTitle.dataset.concertTitle = repertoireTitle.textContent.trim();
 const ensembleContent = {
@@ -163,7 +172,16 @@ const ensembleContent = {
     ]
   }
 };
-let selectedEnsemble = 'the-navies';
+let selectedEnsemble = 'naviesdad';
+ensembleContent.naviesdad = {
+  numbered:true, songs:naviesdadSongs, links:[], events:[
+    {id:'naviesdad-2026-12-04',type:'rehearsal',name:'Ensayo',date:'2026-12-04',time:'17:30–18:45',location:''},
+    {id:'naviesdad-2026-12-11',type:'rehearsal',name:'Ensayo',date:'2026-12-11',time:'17:30–18:45',location:''},
+    {id:'naviesdad-general',type:'general',name:'Ensayo General',date:'2026-12-18',time:'14:30–15:00',location:''},
+    {id:'naviesdad-first',type:'concert',name:'Concierto de Navidad 2026 · Primer pase',date:'2026-12-18',time:'15:20',location:''},
+    {id:'naviesdad-second',type:'concert',name:'Concierto de Navidad 2026 · Segundo pase',date:'2026-12-18',time:'16:20',location:''}
+  ]
+};
 
 let navyContent = null;
 let editorUsers = [];
@@ -281,9 +299,10 @@ function renderEvents(events) {
     }
     const details = document.createElement('div');
     const name = document.createElement('b');
-    name.textContent = event.name && !isCanonicalEventName(event.name) ? event.name : eventTypeLabel(event.type, locale.slice(0, 2));
+    const translatedEvent = navyContent?.home?.translations?.[locale.slice(0,2)]?.eventTexts?.[selectedEnsemble]?.[event.id];
+    name.textContent = translatedEvent?.name || (event.name && !isCanonicalEventName(event.name) ? event.name : eventTypeLabel(event.type, locale.slice(0, 2)));
     details.append(name);
-    const meta = [event.time ? `${event.time}h` : '', event.location].filter(Boolean).join(' · ');
+    const meta = [event.time ? `${event.time}h` : '', translatedEvent?.location || event.location].filter(Boolean).join(' · ');
     if (meta) {
       const small = document.createElement('small');
       small.textContent = meta;
@@ -384,12 +403,20 @@ const curatedHomeTranslations = {
 };
 
 function mergeHomeTranslations(stored = {}) {
+  const clean = (value) => {
+    if (typeof value === 'string') return /NAVIES[\s_* -]*FIELD|__NAV/i.test(value) ? undefined : value;
+    if (!value || typeof value !== 'object') return value;
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, clean(item)]).filter(([, item]) => item !== undefined));
+  };
+  stored = clean(stored);
   return Object.fromEntries(Object.keys(curatedHomeTranslations).map((language) => {
     const base = curatedHomeTranslations[language];
     const saved = stored[language] || {};
     return [language, {
+      ...saved,
       texts:{ ...base.texts, ...(saved.texts || {}) },
       concerts:{ ...base.concerts, ...(saved.concerts || {}) },
+      locations:{ ...(saved.locations || {}) },
       members:Object.fromEntries(Object.keys(base.members).map((id) => [id, { ...base.members[id], ...(saved.members?.[id] || {}) }]))
     }];
   }));
@@ -406,7 +433,7 @@ function concertName(concert) {
 function renderHomeContent(home) {
   if (!home) return;
   try { localStorage.setItem('navies-site-settings', JSON.stringify(home.settings || {})); } catch (_) {}
-  if (home.settings?.defaultSeason) window.naviesSetSeason?.(home.settings.defaultSeason, false);
+  if (home.settings?.defaultSeason && !window.__naviesLanguageSeason && !window.naviesSeasonChosen) window.naviesSetSeason?.(home.settings.defaultSeason, false);
   window.naviesConfigureSiteMusic?.(home.settings);
   window.naviesApplyGeneralSettings?.(home.settings);
   const language = (document.documentElement.lang || 'es').slice(0, 2);
@@ -437,18 +464,18 @@ function renderHomeContent(home) {
       { label:member.socialLabel2, url:member.socialUrl2 },
       { label:member.socialLabel3, url:member.socialUrl3 }
     ].filter((social) => social.url)]));
-    if (language === 'es') {
+    if (language === 'es' || localised?.live) {
       const liveTitle = document.querySelector('.tv-coming-soon h1');
       const liveDescription = document.querySelector('.tv-coming-soon > p[data-i18n="tvSoonCopy"]');
       if (liveTitle) {
-        const title = home.live.title.trim();
-        const description = home.live.description.trim();
+        const title = (localised?.live?.title || home.live.title).trim();
+        const description = (localised?.live?.description || home.live.description).trim();
         if (title && title !== description) {
           if (title === 'Estamos afinando la pantalla.') liveTitle.innerHTML = 'Estamos afinando<br><em>la pantalla.</em>';
           else liveTitle.textContent = title;
         }
       }
-      if (liveDescription) liveDescription.textContent = home.live.description;
+      if (liveDescription) liveDescription.textContent = localised?.live?.description || home.live.description;
     }
   }
   const socials = document.querySelector('.socials');
@@ -469,7 +496,7 @@ function renderHomeContent(home) {
     featuredShow.querySelector('.date-block strong').textContent = featured.day || '—';
     featuredShow.querySelector('.date-block span').innerHTML = `${monthLabel(featured.month, language)}<br>${featured.year}`;
     featuredShow.querySelector('.show-info h3').textContent = concertName(featured);
-    const meta = [featured.time ? `${featured.time}h` : '', featured.location].filter(Boolean).join(' · ');
+    const meta = [featured.time ? `${featured.time}h` : '', localised?.locations?.[featured.id] || (language === 'ca' ? featured.location.replace(/Plaza /g, 'Plaça ') : featured.location)].filter(Boolean).join(' · ');
     featuredShow.querySelector('.show-info p').textContent = meta;
   }
   const list = document.querySelector('.show-list');
@@ -492,7 +519,7 @@ function renderHomeContent(home) {
       const title = document.createElement('h3');
       title.textContent = concertName(concert);
       details.append(title);
-      const meta = [concert.time ? `${concert.time}h` : '', concert.location].filter(Boolean).join(' · ');
+      const meta = [concert.time ? `${concert.time}h` : '', localised?.locations?.[concert.id] || (language === 'ca' ? concert.location.replace(/Plaza /g, 'Plaça ') : concert.location)].filter(Boolean).join(' · ');
       if (meta) { const paragraph = document.createElement('p'); paragraph.textContent = meta; details.append(paragraph); }
       const status = document.createElement('span');
       status.textContent = ({ ca:'Pròximament', en:'Coming soon', fr:'Prochainement', it:'Prossimamente' })[language] || 'Próximamente';
@@ -513,20 +540,6 @@ function renderNavyContent(content) {
   navyContent.home.translations = mergeHomeTranslations(navyContent.home?.translations);
   navyContent.links = (navyContent.links || []).filter((link) => link.id !== 'drive');
   if (navyContent.ensembles?.['cor-band']) navyContent.ensembles['cor-band'].links = (navyContent.ensembles['cor-band'].links || []).filter((link) => link.id !== 'cor-band-drive');
-  const vocals = navyContent.home?.members?.find((member) => member.id === 'vocals');
-  if (vocals) Object.assign(vocals, { title:'Aina, Candela y Mariona Escobedo', dialogTitle:'Aina, Candela y Mariona Escobedo' });
-  const bass = navyContent.home?.members?.find((member) => member.id === 'bass');
-  if (bass) Object.assign(bass, { title:'Emma', dialogTitle:'Emma' });
-  const featuredConcert = navyContent.home?.concerts?.find((concert) => concert.id === 'sagrera-2026');
-  if (featuredConcert) featuredConcert.time = '14:00';
-  const calendarConcert = navyContent.events?.find((event) => event.id === 'concert-2026-11-21');
-  if (calendarConcert) calendarConcert.time = '14:00';
-  const normalRehearsal = navyContent.events?.find((event) => event.id === 'rehearsal-2026-11-13');
-  if (normalRehearsal) Object.assign(normalRehearsal, { time:'17:30–19:30', location:'BCN Fusió Sant Andreu' });
-  const extraRehearsal = navyContent.events?.find((event) => event.id === 'extra-2026-11-14');
-  if (extraRehearsal) Object.assign(extraRehearsal, { time:'18:00–20:00', location:'BCN Fusió La Sagrera' });
-  const generalRehearsal = navyContent.events?.find((event) => event.id === 'general-2026-11-20');
-  if (generalRehearsal) Object.assign(generalRehearsal, { time:'17:30–19:30', location:'BCN Fusió Sant Andreu' });
   renderHomeContent(navyContent.home);
   renderSelectedEnsemble();
 }
@@ -537,27 +550,62 @@ function theNaviesUpcomingEvents() {
 
 function renderSelectedEnsemble() {
   if (!navyContent) return;
-  const content = selectedEnsemble === 'the-navies' ? { songs:navyContent.songs, events:theNaviesUpcomingEvents(), numbered:true } : { ...ensembleContent[selectedEnsemble], events:navyContent.ensembles?.[selectedEnsemble]?.events || ensembleContent[selectedEnsemble].events };
+  const content = selectedEnsemble === 'the-navies' ? { songs:navyContent.songs, events:theNaviesUpcomingEvents(), numbered:true } : { ...ensembleContent[selectedEnsemble], songs:navyContent.ensembles?.[selectedEnsemble]?.songs ?? ensembleContent[selectedEnsemble].songs, events:navyContent.ensembles?.[selectedEnsemble]?.events || ensembleContent[selectedEnsemble].events };
   renderSetlist(content.songs, content.numbered);
   renderEvents(content.events);
+  const firstConcert = content.events.filter(event => event.type === 'concert' && event.date)
+    .sort((a,b) => eventDateValue(a) - eventDateValue(b))[0];
+  const dateLabel = dashboard.querySelector('.repertoire-card .card-kicker');
+  dateLabel.hidden = !firstConcert;
+  if (firstConcert) {
+    const [year,month,day] = firstConcert.date.split('-');
+    dateLabel.textContent = Number(day) + ' ' + monthLabel(month,portalLanguage) + ' · ' + year;
+  }
+  const calendarIntro = dashboard.querySelector('[data-i18n="calendarCopy"]');
+  if (calendarIntro) calendarIntro.hidden = selectedEnsemble === 'naviesdad';
   const links = [];
   renderLinks(links);
   const usefulLinks = document.querySelector('.calendar-useful-links');
   if (usefulLinks) usefulLinks.hidden = links.length === 0;
-  if (repertoireTitle) repertoireTitle.textContent = `${editorEnsembleNames[selectedEnsemble]} — ${repertoireTitle.dataset.concertTitle}`;
+  if (repertoireTitle) repertoireTitle.textContent = `${editorEnsembleNames[selectedEnsemble]} — ${selectedEnsemble === 'naviesdad' ? ({ca:'Concert de Nadal 2026',en:'Christmas Concert 2026',fr:'Concert de Noël 2026',it:'Concerto di Natale 2026'}[portalLanguage] || 'Concierto de Navidad 2026') : repertoireTitle.dataset.concertTitle}`;
   document.querySelectorAll('[data-ensemble]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.ensemble === selectedEnsemble)));
 }
 
-async function loadNavyContent() {
-  if (!portalApiUrl) return;
-  try {
-    const response = await fetch(`${portalApiUrl}/content`, { cache:'no-store', headers:{ Accept:'application/json' } });
-    if (!response.ok) return;
-    const result = await response.json();
-    if (result.content) renderNavyContent(result.content);
-  } catch (_) {
-    /* El contenido incluido en el HTML permanece como respaldo. */
-  }
+const loadNotice = dashboard.querySelector('[data-navy-loading]');
+const [loadingText, retryText] = {
+  es:['Cargando contenido…','Volver a cargar el contenido'],
+  ca:['Carregant contingut…','Torna a carregar el contingut'],
+  en:['Loading content…','Reload content'],
+  it:['Caricamento…','Ricarica il contenuto'],
+  fr:['Chargement…','Recharger le contenu']
+}[portalLanguage];
+const calendarMonths = [10,11].map(month => new Intl.DateTimeFormat(portalLanguage, {month:'short'})
+  .format(new Date(2026,month,1)).replace(/\./g,'').toLocaleUpperCase(portalLanguage));
+dashboard.querySelector('.calendar-card .card-kicker').textContent = calendarMonths.join(' — ') + ' · 2026';
+let contentRequest;
+function loadNavyContent() {
+  if (contentRequest) return contentRequest;
+  loadNotice.textContent = loadingText;
+  contentRequest = (async () => {
+    try {
+      if (!portalApiUrl) throw new Error();
+      const response = await fetch(`${portalApiUrl}/content?updated=${Date.now()}`, {cache:'no-store',headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});
+      if (!response.ok) throw new Error();
+      const result = await response.json();
+      if (!result.content) throw new Error();
+      renderNavyContent(result.content);
+      syncEnsembleAccess();
+      loadNotice.hidden = true;
+    } catch {
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = retryText;
+      retry.onclick = loadNavyContent;
+      loadNotice.replaceChildren(retry);
+      loadNotice.hidden = false;
+    }
+  })().finally(() => { contentRequest = null; });
+  return contentRequest;
 }
 
 function decorateScoreSongs() {
@@ -589,7 +637,7 @@ function decorateScoreSongs() {
       item.append(link);
       container.append(item);
     });
-    if (song.startsWith('conjunt-de-cordes/')) return;
+    if (!Object.hasOwn(scoreLibrary, song) || song.startsWith('conjunt-de-cordes/') || song === 'naviesdad/have-you-ever-seen-the-snow') return;
     const audioId = song.includes('/') ? song : `the-navies/${song}`;
     const audioSource = `${audioRoot}/${audioId}.mp3`;
     const divider = document.createElement('span');
@@ -621,8 +669,11 @@ musycLaunch.type = 'button';
 musycLaunch.setAttribute('aria-label', 'Musync');
 musycLaunch.title = 'Musync';
 musycLaunch.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="3"/><path d="M16 5a11 11 0 0 1 11 11M16 27A11 11 0 0 1 5 16"/></svg>';
-dashboardTools.append(musycLaunch, ensembleSwitcher);
+dashboardTools.append(ensembleSwitcher);
 dashboardBar?.append(dashboardTools);
+const naviesdadOption = document.createElement('button');
+naviesdadOption.type = 'button'; naviesdadOption.dataset.ensemble = 'naviesdad'; naviesdadOption.textContent = 'Naviesdad';
+ensembleSwitcher.prepend(naviesdadOption);
 ensembleSwitcher.addEventListener('click', (event) => {
   const button = event.target.closest('[data-ensemble]');
   if (!button || button.dataset.ensemble === selectedEnsemble) return;
@@ -644,7 +695,7 @@ function syncEnsembleAccess() {
   const available = buttons.filter((button) => !button.hidden);
   ensembleSwitcher.hidden = available.length <= 1;
   const grid = dashboard.querySelector('.dashboard-grid');
-  if (grid) grid.hidden = available.length === 0;
+  if (grid) grid.hidden = !navyContent || available.length === 0;
   if (available.length && !access.includes(selectedEnsemble)) {
     selectedEnsemble = available[0].dataset.ensemble;
     renderSelectedEnsemble();
@@ -1075,11 +1126,6 @@ window.naviesStopNavyAudioForSiteMusic = () => {
   return true;
 };
 
-musycLaunch.addEventListener('click', () => {
-  musycTracks.filter((track) => track.buffered).forEach((track) => resolvedMusycSource(track).catch(() => {}));
-  window.naviesOpenRoute?.('musync');
-});
-
 function syncMusyncAccess() {
   const isLoggedIn = Boolean(window.naviesCurrentMember?.());
   musycState = loadMusycState();
@@ -1087,7 +1133,8 @@ function syncMusyncAccess() {
   musycDecks.forEach((deck) => { deck.volume = Number(musycVolume.value); });
   paintMusycRange(musycVolume, Number(musycVolume.value));
   renderMusycCollections();
-  musycLaunch.hidden = !isLoggedIn;
+  const musyncNav = document.querySelector('#main-nav [data-route="musync"]');
+  if (musyncNav) musyncNav.hidden = !isLoggedIn;
   if (location.hash !== '#musync') return;
   requestAnimationFrame(() => window.naviesOpenRoute?.(isLoggedIn ? 'musync' : 'espacio-navy', false));
 }
@@ -1101,9 +1148,11 @@ syncMusyncAccess();
 const editContentButton = document.createElement('a');
 editContentButton.className = 'content-editor-trigger';
 editContentButton.href = '#edicion';
-editContentButton.textContent = editorText.siteEditing;
+editContentButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3-.5 2-2 .9-1.9-.6-2 3.4L4 10v2l-1.4 1.4 2 3.4 1.9-.6 2 .9.5 2h4l.5-2 2-.9 1.9.6 2-3.4L18 12v-2l1.4-1.3-2-3.4-1.9.6-2-.9-.5-2Z"/><circle cx="11" cy="11" r="3"/></svg>';
+editContentButton.setAttribute('aria-label', editorText.siteEditing);
+editContentButton.title = editorText.siteEditing;
 editContentButton.hidden = true;
-document.querySelector('#main-nav [data-route="espacio-navy"]')?.after(editContentButton);
+document.querySelector('.language-picker')?.before(editContentButton);
 
 const contentEditor = document.createElement('section');
 contentEditor.className = 'content-editor';
@@ -1114,7 +1163,7 @@ contentEditor.innerHTML = `
       <div><p class="eyebrow"><span></span> THE NAVIES</p><h2>${editorText.siteEditing}</h2></div>
       <div class="content-editor-controls">
         <button class="content-editor-mobile-toggle" type="button" aria-expanded="false"><span>${editorText.home}</span><i aria-hidden="true"></i></button>
-        <nav class="content-editor-tabs"><button type="button" data-editor-tab="home" aria-pressed="true">${editorText.home}</button><button type="button" data-editor-tab="space" aria-pressed="false">${editorText.space}</button><button type="button" data-editor-tab="general" aria-pressed="false">${editorText.general}</button><button type="button" data-editor-tab="translations" aria-pressed="false">${editorText.translations}</button></nav>
+        <nav class="content-editor-tabs"><button type="button" data-editor-tab="home" aria-pressed="true">${editorText.home}</button><button type="button" data-editor-tab="live" aria-pressed="false">NVA Live</button><button type="button" data-editor-tab="space" aria-pressed="false">${editorText.space}</button><button type="button" data-editor-tab="general" aria-pressed="false">${editorText.general}</button><button type="button" data-editor-tab="translations" aria-pressed="false">${editorText.translations}</button></nav>
       </div>
     </header>
     <form class="content-editor-form" id="content-editor-form">
@@ -1165,6 +1214,9 @@ contentEditor.innerHTML = `
         <div class="editor-list" data-editor-list="links"></div>
       </section>
       </div>
+      <div class="editor-page" data-editor-page="live" hidden>
+        <section class="editor-section"><div class="editor-section-head"><div><span>01</span><h3>Capítulos</h3></div><button type="button" data-live-chapter-add>Añadir capítulo</button></div><div class="editor-list" data-live-chapters></div></section>
+      </div>
       <div class="editor-page" data-editor-page="general" hidden>
         <section class="editor-section"><div class="editor-section-head"><div><span>01</span><h3>${editorText.siteProperties}</h3><p>${editorText.generalCopy}</p></div></div><div class="editor-settings" data-editor-settings></div></section>
         <section class="editor-section"><div class="editor-section-head"><div><span>02</span><h3>${editorText.users}</h3><p>${editorText.usersCopy}</p></div><button type="button" data-editor-add="user">${editorText.addUser}</button></div><div class="editor-list" data-editor-list="users"></div></section>
@@ -1186,6 +1238,7 @@ contentEditor.innerHTML = `
           <div class="editor-section-head"><div><span>03</span><h3>${editorText.translatedMembers}</h3></div></div>
           <div class="editor-translation-fields" data-editor-translation-group="members"></div>
         </section>
+        <details class="editor-translation-more"><summary>Otros textos</summary><div class="editor-translation-fields" data-editor-translation-group="extra"></div></details>
       </div>
       </div>
       </div>
@@ -1204,6 +1257,9 @@ contentEditor.innerHTML = `
     </div>
   </dialog>`;
 document.querySelector('.space-shell').append(contentEditor);
+const naviesdadEditorOption = document.createElement('button');
+naviesdadEditorOption.type = 'button'; naviesdadEditorOption.dataset.editorEnsemble = 'naviesdad'; naviesdadEditorOption.textContent = 'Naviesdad';
+contentEditor.querySelector('.editor-ensemble-menu').prepend(naviesdadEditorOption);
 
 const editorForm = contentEditor.querySelector('.content-editor-form');
 const editorStatus = contentEditor.querySelector('.content-editor-status');
@@ -1215,10 +1271,35 @@ const editorExitDialog = contentEditor.querySelector('.editor-exit-dialog');
 let editorStatusTimer;
 let editorDirty = false;
 let editorBaselineSnapshot = '';
-let editorSpaceEnsemble = 'the-navies';
+let editorSpaceEnsemble = 'naviesdad';
+let editorSongDrafts = {};
+let editorStatusAction = 'save';
 let editorEnsembleDrafts = { 'the-navies':[], 'cor-band':[], strings:[] };
 let editorEnsembleLinkDrafts = { 'the-navies':[], 'cor-band':[], strings:[] };
 let editorTranslations = {};
+const defaultLiveChapters = [['Shake It Off',6],['...Baby One More Time',207],['Sweet Caroline',369],["Don't Look Back in Anger",582],['Presentaciones',825],['The Final Countdown',867],['Have You Ever Seen the Rain?',1131],['The Final Countdown — Reprise',1269],['¡Otra, otra! Sweet Caroline',1344]].map(([title,seconds])=>({title,seconds}));
+function renderLiveChapters() {
+  const list = contentEditor.querySelector('[data-live-chapters]');
+  list.replaceChildren(...(navyContent.home.live.chapters || defaultLiveChapters).map(({title,seconds}) => {
+    const row = document.createElement('div');
+    row.className = 'editor-live-chapter';
+    row.innerHTML = `<label><span>Nombre</span><input name="liveChapterTitle" maxlength="100" required></label><label><span>Inicio (mm:ss)</span><input name="liveChapterTime" pattern="[0-9]+:[0-5][0-9]" required></label><button type="button" aria-label="Eliminar capítulo">×</button>`;
+    row.querySelector('[name="liveChapterTitle"]').value = title;
+    row.querySelector('[name="liveChapterTime"]').value = `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;
+    row.querySelector('button').onclick = () => { row.remove(); refreshEditorDirty(); };
+    return row;
+  }));
+}
+contentEditor.querySelector('[data-live-chapter-add]').onclick = () => {
+  const list = contentEditor.querySelector('[data-live-chapters]');
+  const row = document.createElement('div');
+  row.className = 'editor-live-chapter';
+  row.innerHTML = `<label><span>Nombre</span><input name="liveChapterTitle" maxlength="100" required></label><label><span>Inicio (mm:ss)</span><input name="liveChapterTime" pattern="[0-9]+:[0-5][0-9]" placeholder="0:00" required></label><button type="button" aria-label="Eliminar capítulo">×</button>`;
+  row.querySelector('button').onclick = () => { row.remove(); refreshEditorDirty(); };
+  list.append(row);
+  row.querySelector('input').focus();
+  refreshEditorDirty();
+};
 let editorTranslationLanguage = 'ca';
 let editorTranslationSource = {};
 let updateEditorSectionActive = () => {};
@@ -1349,8 +1430,11 @@ function captureEditorSnapshot() {
       ? { events:currentEvents, links:currentLinks }
       : { events:editorEnsembleDrafts[key], links:editorEnsembleLinkDrafts[key] };
   });
+  for (const key of Object.keys(ensembles)) {
+    ensembles[key].songs = key === editorSpaceEnsemble ? readEditorSongs() : editorSongDrafts[key];
+  }
   const fields = [...editorForm.querySelectorAll('input,select,textarea')]
-    .filter((field) => !field.closest('.editor-event-row,.editor-link-row'))
+    .filter((field) => !field.closest('.editor-event-row,.editor-link-row,.editor-song-row'))
     .map((field) => [field.name,field.type,field.type === 'checkbox' || field.type === 'radio' ? field.checked : field.value,field.closest('.editor-row')?.dataset.id || '']);
   return JSON.stringify({ fields, ensembles, translations:editorTranslations, translationSource:editorTranslationSource });
 }
@@ -1360,11 +1444,14 @@ function refreshEditorDirty() {
 }
 function setEditorStatus(message, temporary = false) {
   window.clearTimeout(editorStatusTimer);
+  const anchor = contentEditor.querySelector(editorStatusAction === 'translate' ? '.editor-save-translate' : '.editor-save[type="submit"]');
+  editorStatus.style.setProperty('--status-top', `${anchor.offsetTop}px`);
+  editorStatus.style.setProperty('--status-right', `${anchor.parentElement.clientWidth - anchor.offsetLeft - anchor.offsetWidth}px`);
   editorStatus.textContent = message;
   editorStatus.classList.toggle('is-visible', Boolean(message));
   if (temporary) editorStatusTimer = window.setTimeout(() => {
     editorStatus.classList.remove('is-visible');
-    window.setTimeout(() => { editorStatus.textContent = ''; }, 220);
+    editorStatus.textContent = '';
   }, 3200);
 }
 
@@ -1479,7 +1566,8 @@ function userEditorRow(user = {}) {
   const permissions = document.createElement('div');
   permissions.className = 'editor-user-access';
   const compactAccessLabels = { 'the-navies':'Navies', 'cor-band':'Cor-Band', strings:portalLanguage === 'ca' ? 'Cordes' : portalLanguage === 'en' ? 'Strings' : portalLanguage === 'fr' ? 'Cordes' : portalLanguage === 'it' ? 'Archi' : 'Cuerdas' };
-  [['the-navies',editorText.accessNavies],['cor-band',editorText.accessCorBand],['strings',editorText.accessStrings]].forEach(([value, label]) => {
+  compactAccessLabels.naviesdad = 'Naviesdad';
+  [['the-navies',editorText.accessNavies],['cor-band',editorText.accessCorBand],['strings',editorText.accessStrings],['naviesdad','Naviesdad']].forEach(([value, label]) => {
     const option = document.createElement('label');
     const input = document.createElement('input');
     input.type = 'checkbox'; input.name = 'access'; input.value = value; input.checked = user.access?.includes(value);
@@ -1523,7 +1611,7 @@ function usersFromEditor() {
 function concertEditorRow(concert = {}) {
   const row = document.createElement('div');
   row.className = 'editor-row editor-concert-row';
-  row.dataset.id = concert.id || '';
+  row.dataset.id = concert.id || `concert-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
   const monthLabelElement = document.createElement('label');
   monthLabelElement.innerHTML = `<span>${editorText.month}</span>`;
   const month = document.createElement('select');
@@ -1562,16 +1650,27 @@ function memberEditorRow(member = {}) {
 
 const translationLanguageNames = { ca:'Català', en:'English', fr:'Français', it:'Italiano' };
 
+function editableConcert(concert) {
+  if (concert.id === 'sagrera-2026') return false;
+  const day = concert.day || new Date(Number(concert.year), Number(concert.month), 0).getDate();
+  return `${concert.year}-${String(concert.month).padStart(2,'0')}-${String(day).padStart(2,'0')}` >= localToday();
+}
+
 function translationSourceFromEditor() {
   const textRoot = contentEditor.querySelector('[data-editor-home-texts]');
   const texts = Object.fromEntries(['heroIntro','soundBody','bandBody'].map((key) => [key, textRoot.querySelector(`[name="${key}"]`)?.value.trim() || '']));
   const concerts = Object.fromEntries([...contentEditor.querySelectorAll('.editor-concert-row')].map((row) => [row.dataset.id || slugify(row.querySelector('[name="name"]').value), row.querySelector('[name="name"]').value.trim()]));
+  const locations = Object.fromEntries([...contentEditor.querySelectorAll('.editor-concert-row')].map((row) => [row.dataset.id || slugify(row.querySelector('[name="name"]').value), row.querySelector('[name="location"]').value.trim()]));
   const members = Object.fromEntries([...contentEditor.querySelectorAll('.editor-member-row')].map((row) => [row.dataset.id, {
     instrument:row.querySelector('[name="instrument"]').value.trim(),
     summary:row.querySelector('[name="summary"]').value.trim(),
     bio:row.querySelector('[name="bio"]').value.trim()
   }]));
-  return { texts, concerts, members };
+  const eventTexts = {};
+  for (const [group, events] of Object.entries({...editorEnsembleDrafts,[editorSpaceEnsemble]:[...contentEditor.querySelectorAll('.editor-event-row')].map(eventFromEditorRow)})) {
+    eventTexts[group] = Object.fromEntries(events.map((event) => [event.id,{name:event.name,location:event.location}]));
+  }
+  return { texts, concerts, locations, members, eventTexts };
 }
 
 function renderTranslationEditor() {
@@ -1579,6 +1678,7 @@ function renderTranslationEditor() {
   const textFields = contentEditor.querySelector('[data-editor-translation-group="texts"]');
   const concertFields = contentEditor.querySelector('[data-editor-translation-group="concerts"]');
   const memberFields = contentEditor.querySelector('[data-editor-translation-group="members"]');
+  const extraFields = contentEditor.querySelector('[data-editor-translation-group="extra"]');
   languageBar.replaceChildren(...Object.entries(translationLanguageNames).map(([code, label]) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -1595,6 +1695,7 @@ function renderTranslationEditor() {
     textFields.replaceChildren(empty);
     concertFields.replaceChildren();
     memberFields.replaceChildren();
+    extraFields.replaceChildren();
     return;
   }
   const textControls = [];
@@ -1605,10 +1706,20 @@ function renderTranslationEditor() {
     textControls.push(control);
   });
   const concertControls = [];
-  Object.entries(translation.concerts || {}).forEach(([id, value]) => {
+  const activeConcerts = translationSourceFromEditor();
+  translation.concerts ||= {};
+  translation.locations ||= {};
+  Object.keys(activeConcerts.concerts).forEach((id) => {
+    const value = translation.concerts?.[id] || '';
     const original = contentEditor.querySelector(`.editor-concert-row[data-id="${CSS.escape(id)}"] [name="name"]`)?.value || id;
     const control = field(original, `translation-${editorTranslationLanguage}-concert-${id}`, value, 'text', { maxlength:'160' });
     control.querySelector('input').addEventListener('input', (event) => { editorTranslations[editorTranslationLanguage].concerts[id] = event.target.value; refreshEditorDirty(); });
+    concertControls.push(control);
+  });
+  Object.keys(activeConcerts.locations).forEach((id) => {
+    const value = translation.locations?.[id] || '';
+    const control = field(`${editorText.place} · ${translation.concerts?.[id] || id}`, `translation-location-${id}`, value, 'text', { maxlength:'160' });
+    control.querySelector('input').addEventListener('input', (event) => { editorTranslations[editorTranslationLanguage].locations[id] = event.target.value; refreshEditorDirty(); });
     concertControls.push(control);
   });
   const memberControls = [];
@@ -1628,6 +1739,27 @@ function renderTranslationEditor() {
   textFields.replaceChildren(...textControls);
   concertFields.replaceChildren(...concertControls);
   memberFields.replaceChildren(...memberControls);
+  const extra = document.createElement('div');
+  extra.className = 'editor-translation-member';
+  const walk = (object, path = []) => {
+    Object.entries(object || {}).forEach(([key, value]) => {
+      const next = [...path,key];
+      if (typeof value === 'string') {
+        const control = textAreaField(next.join(' · '), `translation-extra-${next.join('-')}`, value, 1200);
+        control.querySelector('textarea').required = false;
+        control.querySelector('textarea').addEventListener('input', (event) => {
+          let target = editorTranslations[editorTranslationLanguage];
+          next.slice(0,-1).forEach((part) => { target = target[part]; });
+          target[next.at(-1)] = event.target.value;
+          refreshEditorDirty();
+        });
+        extra.append(control);
+      } else walk(value,next);
+    });
+  };
+  walk(Object.fromEntries(Object.entries(translation).filter(([key]) => !['texts','concerts','locations','members','live'].includes(key))));
+  extraFields.replaceChildren(...extra.children);
+  contentEditor.querySelector('.editor-translation-more').hidden = !extraFields.childElementCount;
 }
 
 async function translateEditorContent({ button = null, quiet = false } = {}) {
@@ -1648,7 +1780,13 @@ async function translateEditorContent({ button = null, quiet = false } = {}) {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.translation) throw new Error(result.error || 'translation_failed');
-      editorTranslations[target] = result.translation;
+      const previous = editorTranslations[target];
+      editorTranslations[target] = {
+        ...(previous?.live ? { live:previous.live } : {}),
+        ...result.translation,
+        concerts:{ ...previous?.concerts, ...result.translation.concerts },
+        locations:{ ...previous?.locations, ...result.translation.locations }
+      };
     }
     editorTranslationSource = structuredClone(payload);
     renderTranslationEditor();
@@ -1837,8 +1975,11 @@ function populateEditor() {
   const languageNames = { ca:'Català', es:'Castellano', en:'English', fr:'Français', it:'Italiano' };
   const fallbackField = makeSettingsSelect('fallbackLanguage', editorText.fallbackLanguage, ['ca','es','en','fr','it'].map((code) => [code,languageNames[code]]), navyContent.home.settings?.fallbackLanguage || 'es');
   const faviconField = makeSettingsSelect('faviconMode', editorText.faviconMode, [['dynamic',editorText.dynamicFavicon],['static',editorText.staticFavicon]], navyContent.home.settings?.faviconMode || 'dynamic');
-  settings.replaceChildren(seasonField, playbackField, countdownField, volumeField, fallbackField, faviconField, idleField);
-  concertList.replaceChildren(...navyContent.home.concerts.map(concertEditorRow));
+  const syncLandingOptions = () => { playbackField.hidden = !countdownInput.checked; volumeField.hidden = !countdownInput.checked; };
+  countdownInput.addEventListener('change', syncLandingOptions);
+  syncLandingOptions();
+  settings.replaceChildren(seasonField, countdownField, playbackField, volumeField, fallbackField, faviconField, idleField);
+  concertList.replaceChildren(...navyContent.home.concerts.filter(editableConcert).map(concertEditorRow));
   memberList.replaceChildren(...navyContent.home.members.map(memberEditorRow));
   socialList.replaceChildren(...navyContent.home.socials.map(socialEditorRow));
   editorEnsembleDrafts = {
@@ -1851,16 +1992,38 @@ function populateEditor() {
     'cor-band':structuredClone(navyContent.ensembles?.['cor-band']?.links || []),
     strings:structuredClone(navyContent.ensembles?.strings?.links || [])
   };
-  editorSpaceEnsemble = 'the-navies';
+  editorSpaceEnsemble = 'naviesdad';
+  editorEnsembleDrafts.naviesdad = orderedEditableEvents(structuredClone(navyContent.ensembles?.naviesdad?.events || ensembleContent.naviesdad.events));
+  editorEnsembleLinkDrafts.naviesdad = [];
   syncEditorEnsemblePicker();
   eventList.replaceChildren(...editorEnsembleDrafts[editorSpaceEnsemble].map(eventEditorRow));
-  songList.replaceChildren(...navyContent.songs.map(songEditorRow));
+  editorSongDrafts = { 'the-navies':structuredClone(navyContent.songs) };
+  for (const [group, defaults] of Object.entries(ensembleContent)) {
+    editorSongDrafts[group] = structuredClone(navyContent.ensembles?.[group]?.songs ?? defaults.songs);
+  }
+  songList.replaceChildren(...editorSongDrafts[editorSpaceEnsemble].map(songEditorRow));
   linkList.replaceChildren(...editorEnsembleLinkDrafts[editorSpaceEnsemble].map(linkEditorRow));
   userList.replaceChildren(...editorUsers.map(userEditorRow));
   renderTranslationEditor();
+  renderLiveChapters();
   editorBaselineSnapshot = captureEditorSnapshot();
   editorDirty = false;
   setEditorStatus('');
+}
+
+function readEditorSongs() {
+  const usedSongIds = new Set();
+  return [...contentEditor.querySelectorAll('.editor-song-row')].map((row, index) => {
+    const title = row.querySelector('[name="title"]').value.trim();
+    const group = editorSpaceEnsemble === 'strings' ? 'conjunt-de-cordes' : editorSpaceEnsemble;
+    const prefix = group === 'the-navies' ? '' : group + '/';
+    const base = row.dataset.id || prefix + (slugify(title).slice(0, 55) || `song-${index + 1}`);
+    let id = base;
+    let suffix = 2;
+    while (usedSongIds.has(id)) id = `${base}-${suffix++}`;
+    usedSongIds.add(id);
+    return { id, title };
+  });
 }
 
 function editorContent() {
@@ -1883,7 +2046,7 @@ function editorContent() {
     time:row.querySelector('[name="time"]').value,
     location:row.querySelector('[name="location"]').value.trim(),
     showSoon:row.querySelector('[name="showSoon"]').checked,
-    status:index === 0 ? 'next' : 'soon'
+    status:navyContent.home.concerts.some(concert => !editableConcert(concert)) ? 'soon' : index === 0 ? 'next' : 'soon'
   }));
   const members = [...contentEditor.querySelectorAll('.editor-member-row')].map((row) => ({
     id:row.dataset.id,
@@ -1910,14 +2073,8 @@ function editorContent() {
   const readEventRows = () => orderedEditableEvents([...contentEditor.querySelectorAll('.editor-event-row')].map(eventFromEditorRow));
   editorEnsembleDrafts[editorSpaceEnsemble] = readEventRows();
   const events = editorEnsembleDrafts['the-navies'];
-  const usedSongIds = new Set();
-  const songs = [...contentEditor.querySelectorAll('.editor-song-row')].map((row, index) => {
-    const title = row.querySelector('[name="title"]').value.trim();
-    let id = row.dataset.id || slugify(title);
-    while (usedSongIds.has(id)) id = `${slugify(title)}-${index + 1}`;
-    usedSongIds.add(id);
-    return { id, title };
-  });
+  editorSongDrafts[editorSpaceEnsemble] = readEditorSongs();
+  const songs = editorSongDrafts['the-navies'];
   const readLinkRows = () => {
     const usedLinkIds = new Set();
     return [...contentEditor.querySelectorAll('.editor-link-row')].map((row, index) => {
@@ -1930,7 +2087,11 @@ function editorContent() {
   };
   editorEnsembleLinkDrafts[editorSpaceEnsemble] = readLinkRows();
   const links = editorEnsembleLinkDrafts['the-navies'];
-  return { home:{ settings:{ defaultSeason, initialPlayback, initialSongId, countdownEnabled, initialVolume, sessionIdleEnabled, sessionIdleHours, fallbackLanguage, faviconMode }, live:navyContent.home.live, texts:{ heroIntro:homeTexts.querySelector('[name="heroIntro"]').value.trim(), soundBody:homeTexts.querySelector('[name="soundBody"]').value.trim(), bandBody:homeTexts.querySelector('[name="bandBody"]').value.trim() }, translations:structuredClone(editorTranslations), translationSource:structuredClone(editorTranslationSource), concerts, members, socials }, events, ensembles:{ 'cor-band':{ events:editorEnsembleDrafts['cor-band'], links:editorEnsembleLinkDrafts['cor-band'] }, strings:{ events:editorEnsembleDrafts.strings, links:editorEnsembleLinkDrafts.strings } }, songs, links };
+  const chapters = [...contentEditor.querySelectorAll('.editor-live-chapter')].map(row => {
+    const [minutes, seconds] = row.querySelector('[name="liveChapterTime"]').value.split(':').map(Number);
+    return { title:row.querySelector('[name="liveChapterTitle"]').value.trim(), seconds:minutes*60+seconds };
+  }).sort((a,b)=>a.seconds-b.seconds);
+  return { home:{ settings:{ defaultSeason, initialPlayback, initialSongId, countdownEnabled, initialVolume, sessionIdleEnabled, sessionIdleHours, fallbackLanguage, faviconMode }, live:{...navyContent.home.live,chapters}, texts:{ heroIntro:homeTexts.querySelector('[name="heroIntro"]').value.trim(), soundBody:homeTexts.querySelector('[name="soundBody"]').value.trim(), bandBody:homeTexts.querySelector('[name="bandBody"]').value.trim() }, translations:structuredClone(editorTranslations), translationSource:structuredClone(editorTranslationSource), concerts:[...navyContent.home.concerts.filter(concert => !editableConcert(concert)), ...concerts], members, socials }, events, ensembles:{ 'cor-band':{ events:editorEnsembleDrafts['cor-band'], links:editorEnsembleLinkDrafts['cor-band'] }, strings:{ events:editorEnsembleDrafts.strings, links:editorEnsembleLinkDrafts.strings } }, songs, links };
 }
 
 function syncEditorAccess() {
@@ -1973,6 +2134,7 @@ editContentButton.addEventListener('click', async (event) => {
   }
   await loadEditorUsers();
   populateEditor();
+  editContentButton.classList.add('active');
   selectEditorPage(initialEditorPage);
   dashboard.hidden = true;
   document.querySelectorAll('#main-nav a').forEach((link) => link.classList.toggle('active', link === editContentButton));
@@ -1983,6 +2145,7 @@ editContentButton.addEventListener('click', async (event) => {
     contentEditorOpen = true;
     dashboard.hidden = true;
     contentEditor.hidden = false;
+    editContentButton.classList.add('active');
     window.scrollTo({ top:0, behavior:'smooth' });
     requestAnimationFrame(() => contentEditor.classList.add('is-visible'));
     document.querySelectorAll('#main-nav a').forEach((link) => link.classList.toggle('active', link === editContentButton));
@@ -2078,7 +2241,9 @@ contentEditor.addEventListener('click', (event) => {
   if (ensembleButton && ensembleButton.dataset.editorEnsemble !== editorSpaceEnsemble) {
     editorEnsembleDrafts[editorSpaceEnsemble] = orderedEditableEvents([...contentEditor.querySelectorAll('.editor-event-row')].map(eventFromEditorRow));
     editorEnsembleLinkDrafts[editorSpaceEnsemble] = [...contentEditor.querySelectorAll('.editor-link-row')].map((row, index) => ({ id:row.dataset.id || `link-${index + 1}`, label:row.querySelector('[name="label"]').value.trim(), url:row.querySelector('[name="url"]').value.trim() }));
+    editorSongDrafts[editorSpaceEnsemble] = readEditorSongs();
     editorSpaceEnsemble = ensembleButton.dataset.editorEnsemble;
+    contentEditor.querySelector('[data-editor-list="songs"]').replaceChildren(...editorSongDrafts[editorSpaceEnsemble].map(songEditorRow));
     contentEditor.querySelector('[data-editor-ensemble-current]').textContent = editorEnsembleNames[editorSpaceEnsemble];
     closeEditorEnsemblePicker();
     window.setTimeout(syncEditorEnsemblePicker, 400);
@@ -2133,6 +2298,7 @@ editorForm.addEventListener('change', (event) => {
 });
 
 async function saveEditorChanges(translateBeforeSave = false) {
+  editorStatusAction = translateBeforeSave ? 'translate' : 'save';
   const session = contentSession();
   if (!session) {
     setEditorStatus(editorText.expired);
@@ -2143,12 +2309,14 @@ async function saveEditorChanges(translateBeforeSave = false) {
   saveButtons.forEach((button) => { button.disabled = true; });
   setEditorStatus(editorText.saving);
   try {
-    if (translateBeforeSave && translationsNeedRefresh()) {
+    if (translateBeforeSave) {
       const translated = await translateEditorContent({ quiet:true });
       if (!translated) return false;
       setEditorStatus(editorText.saving);
     }
     const contentToSave = editorContent();
+    contentToSave.ensembles.naviesdad = { events:editorEnsembleDrafts.naviesdad, links:[] };
+    for (const [group, ensemble] of Object.entries(contentToSave.ensembles)) ensemble.songs = editorSongDrafts[group];
     const response = await fetch(`${portalApiUrl}/content`, {
       method:'PUT',
       headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${session.token}` },
@@ -2165,6 +2333,17 @@ async function saveEditorChanges(translateBeforeSave = false) {
     const usersResult = await usersResponse.json().catch(() => ({}));
     if (!usersResponse.ok) throw new Error(usersResult.error || 'users_failed');
     editorUsers = sortEditorUsers(usersResult.users || []);
+    const currentUser = editorUsers.find((user) => user.username === window.naviesCurrentMember?.());
+    if (currentUser) {
+      try {
+        const auth = JSON.parse(localStorage.getItem('navies-member-auth'));
+        auth.member.access = currentUser.access;
+        auth.member.name = currentUser.name;
+        localStorage.setItem('navies-member-auth', JSON.stringify(auth));
+        syncEnsembleAccess();
+      } catch (_) {}
+    }
+    await window.naviesRefreshMember?.();
     renderNavyContent(result.content);
     editorBaselineSnapshot = captureEditorSnapshot();
     editorDirty = false;
@@ -2233,6 +2412,7 @@ window.addEventListener('navies-admin-change', syncEditorAccess);
 window.addEventListener('navies-auth-change', syncEditorAccess);
 window.setInterval(syncEditorAccess, 1000);
 loadNavyContent();
+window.naviesRefreshMember?.();
 
 let portalReady = false;
 let portalTransitionTimer;

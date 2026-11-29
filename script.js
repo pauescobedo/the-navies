@@ -47,7 +47,7 @@ let revealObserver = null;
 let localizedSpaceTitle = 'Espacio Navy';
 const routeDetails = {
   home: { hash:'#inicio', title:'The Navies' },
-  'navies-live': { hash:'#navies-live', title:'Navies Live' },
+  'nva-live': { hash:'#nva-live', title:'NVA Live' },
   'espacio-navy': { hash:'#navy', title:'Espacio Navy' },
   musync: { hash:'#musync', title:'Musync' }
 };
@@ -543,8 +543,12 @@ if (countdownLanding) {
 }
 
 function routeFromHash() {
-  if (location.hash === '#navies-live') return 'navies-live';
+  if (/^#navies-live(?:\/|$)/.test(location.hash)) {
+    history.replaceState(history.state, '', location.hash.replace('#navies-live', '#nva-live'));
+  }
+  if (location.hash === '#nva-live') return 'nva-live';
   if (location.hash === '#musync') return 'musync';
+  if (location.hash.startsWith('#nva-live/')) return 'nva-live';
   if (location.hash === '#navy' || location.hash === '#espacio-navy' || location.hash === '#edicion' || location.hash === '#edicion-del-sitio') return 'espacio-navy';
   return 'home';
 }
@@ -581,7 +585,7 @@ function showPage(route, updateHistory = true, editorLinkActive = false) {
     link.classList.toggle('active', !editorLinkActive && link.dataset.route === selectedRoute);
   });
   navigation.querySelector('.content-editor-trigger')?.classList.toggle('active', editorLinkActive);
-  document.body.classList.toggle('route-media', selectedRoute === 'navies-live');
+  document.body.classList.toggle('route-media', selectedRoute === 'nva-live');
   document.body.classList.toggle('route-space', selectedRoute === 'espacio-navy');
   document.body.classList.toggle('route-musync', selectedRoute === 'musync');
   const headerBrand = document.querySelector('.site-header .brand');
@@ -656,11 +660,6 @@ window.addEventListener('popstate', async () => {
 });
 showPage(routeFromHash(), false, location.hash === '#edicion' || location.hash === '#edicion-del-sitio');
 document.documentElement.classList.add('nav-ready');
-window.addEventListener('pageshow', () => {
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    window.scrollTo({ top:0, left:0, behavior:'instant' });
-  }));
-});
 window.addEventListener('resize', () => {
   if (!window.matchMedia('(max-width: 900px)').matches) {
     closeMenu();
@@ -1141,6 +1140,7 @@ function updateSiteMusicUI() {
 }
 
 function nextSiteMusicIndex() {
+  siteMusicQueue = siteMusicQueue.filter(index => countdownTracks[index] && index !== siteMusicIndex);
   if (!siteMusicQueue.length) siteMusicQueue = shuffledTrackIndexes(siteMusicIndex);
   return siteMusicQueue.shift();
 }
@@ -1216,6 +1216,7 @@ window.naviesResumeSiteMusicAfterNavyAudio = function naviesResumeSiteMusicAfter
 };
 
 async function playSiteMusic(index, rememberCurrent = true) {
+  if (!countdownTracks[index]) return;
   if (siteMusicFadeFrame !== null) cancelAnimationFrame(siteMusicFadeFrame);
   ensureAudioGain(siteMusicAudio);
   resumeNaviesAudio();
@@ -1379,18 +1380,21 @@ function setSeason(season, persist = true) {
   const crawlerRequest = /bot|crawler|spider|slurp|bingpreview|google-inspectiontool/i.test(navigator.userAgent);
   if (seasonalFavicon && !crawlerRequest) seasonalFavicon.href = `data:image/svg+xml,${encodeURIComponent(seasonalIcon)}`;
   document.querySelectorAll('.season-option').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.season === selected)));
-  if (persist) localStorage.setItem('the-navies-season', selected);
+  if (persist) {
+    window.naviesSeasonChosen = true;
+    localStorage.setItem('the-navies-season', selected);
+  }
 }
 window.naviesSetSeason = setSeason;
 window.naviesRefreshFavicon = () => setSeason(document.documentElement.dataset.season || 'autumn', false);
 setSeason(window.__naviesInitialSeason || cachedSiteSettings.defaultSeason || localStorage.getItem('the-navies-season') || 'autumn', false);
 requestAnimationFrame(() => document.documentElement.classList.add('theme-ready'));
 seasonControl.querySelectorAll('.season-option').forEach((button) => button.addEventListener('click', () => setSeason(button.dataset.season)));
-Object.assign(translations.es, { navVideos:'Navies Live', time:'13:00h', tvSoonTitle:'Estamos afinando<br><em>la pantalla.</em>', tvSoonCopy:'Próximamente publicaremos aquí los primeros vídeos de The Navies.' });
-Object.assign(translations.ca, { navVideos:'Navies Live', time:'13:00h', tvSoonTitle:'Estem afinant<br><em>la pantalla.</em>', tvSoonCopy:'Aviat publicarem aquí els primers vídeos de The Navies.' });
-Object.assign(translations.en, { navVideos:'Navies Live', time:'13:00h', tvSoonTitle:'We’re tuning<br><em>the screen.</em>', tvSoonCopy:'The first videos from The Navies will be here soon.' });
-Object.assign(translations.it, { navVideos:'Navies Live', time:'13:00h', tvSoonTitle:'Stiamo accordando<br><em>lo schermo.</em>', tvSoonCopy:'Presto pubblicheremo qui i primi video dei The Navies.' });
-Object.assign(translations.fr, { navVideos:'Navies Live', time:'13:00h', tvSoonTitle:'Nous accordons<br><em>l’écran.</em>', tvSoonCopy:'Les premières vidéos de The Navies seront bientôt disponibles ici.' });
+Object.assign(translations.es, { navVideos:'NVA Live', time:'13:00h', tvSoonTitle:'Estamos afinando<br><em>la pantalla.</em>', tvSoonCopy:'Próximamente publicaremos aquí los primeros vídeos de The Navies.' });
+Object.assign(translations.ca, { navVideos:'NVA Live', time:'13:00h', tvSoonTitle:'Estem afinant<br><em>la pantalla.</em>', tvSoonCopy:'Aviat publicarem aquí els primers vídeos de The Navies.' });
+Object.assign(translations.en, { navVideos:'NVA Live', time:'13:00h', tvSoonTitle:'We’re tuning<br><em>the screen.</em>', tvSoonCopy:'The first videos from The Navies will be here soon.' });
+Object.assign(translations.it, { navVideos:'NVA Live', time:'13:00h', tvSoonTitle:'Stiamo accordando<br><em>lo schermo.</em>', tvSoonCopy:'Presto pubblicheremo qui i primi video dei The Navies.' });
+Object.assign(translations.fr, { navVideos:'NVA Live', time:'13:00h', tvSoonTitle:'Nous accordons<br><em>l’écran.</em>', tvSoonCopy:'Les premières vidéos de The Navies seront bientôt disponibles ici.' });
 Object.values(translations).forEach((copy) => {
   copy.time = '14:00h';
   copy.countdownEventTime = '14:00';
@@ -1491,6 +1495,7 @@ languageOptions.forEach((option) => option.addEventListener('click', () => {
   if (forcedLanguage) {
     localStorage.setItem('the-navies-language', selectedLanguage);
     localStorage.setItem('the-navies-language-manual', '1');
+    sessionStorage.setItem('the-navies-language-season', document.documentElement.dataset.season || 'autumn');
     sessionStorage.setItem('the-navies-internal-navigation', '1');
     const destinationHash = document.documentElement.classList.contains('countdown-entry') ? '' : (location.hash || '#inicio');
     location.href = `../${selectedLanguage}/${destinationHash}`;
@@ -1622,6 +1627,18 @@ revealObserver = new IntersectionObserver((entries) => {
 });
 
 document.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
+const liveHome = document.getElementById('live-home');
+if (liveHome) {
+  const observeLiveSections = () => {
+    liveHome.querySelectorAll('.reveal:not(.visible)').forEach((element) => {
+      if (element.classList.contains('live-feature')) element.classList.add('visible');
+      else revealObserver.observe(element);
+    });
+  };
+  const liveSectionsObserver = new MutationObserver(observeLiveSections);
+  liveSectionsObserver.observe(liveHome, { childList:true });
+  observeLiveSections();
+}
 const year = document.querySelector('#year');
 if (year) year.textContent = new Date().getFullYear();
 document.querySelectorAll('.footer-year').forEach((element) => { element.textContent = new Date().getFullYear(); });
@@ -1773,6 +1790,26 @@ function validNavyMember() {
 function memberAuth() { try { return JSON.parse(localStorage.getItem('navies-member-auth')) || null; } catch (_) { return null; } }
 window.naviesCurrentMember = validNavyMember;
 window.naviesMemberAccess = () => memberAuth()?.member?.access || [];
+let memberRefreshPending = null;
+window.naviesRefreshMember = () => {
+  if (memberRefreshPending) return memberRefreshPending;
+  const auth = memberAuth();
+  if (!auth?.token) return Promise.resolve(false);
+  memberRefreshPending = (async () => {
+    try {
+      const response = await fetch(`${String(window.NAVIES_ADMIN_API_URL || '').replace(/\/$/,'')}/member-session`, {cache:'no-store',headers:{Authorization:`Bearer ${auth.token}`}});
+      if (!response.ok) return false;
+      const result = await response.json();
+      if (!result.member || memberAuth()?.token !== auth.token) return false;
+      localStorage.setItem('navies-member-auth',JSON.stringify(result));
+      window.dispatchEvent(new CustomEvent('navies-auth-change',{detail:{member:result.member.username}}));
+      return true;
+    } catch (_) { return false; }
+    finally { memberRefreshPending = null; }
+  })();
+  return memberRefreshPending;
+};
+window.addEventListener('focus', () => window.naviesRefreshMember());
 
 function touchNavyMemberActivity(force = false) {
   const auth = memberAuth();

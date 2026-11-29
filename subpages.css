@@ -70,6 +70,18 @@ html.editor-route-pending [data-page-view="espacio-navy"] { visibility:hidden; }
 .musyc-launch:hover { background:var(--ink-deep); box-shadow:0 13px 30px rgba(13,42,67,.24); transform:translateY(-2px); }
 .musyc-launch svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; }
 .content-editor-trigger { color:var(--accent-text); }
+.content-editor-trigger { display:inline-flex; align-items:center; justify-content:center; min-width:28px; }
+.content-editor-trigger svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.content-editor-trigger { position:relative; }
+.content-editor-trigger::after { content:''; position:absolute; height:2px; left:4px; right:4px; bottom:1px; background:var(--accent); opacity:0; transition:opacity .2s; }
+.content-editor-trigger.active::after,.content-editor-trigger:hover::after { opacity:1; }
+.editor-setting-card[hidden] { display:none!important; }
+#main-nav [data-route="musync"] { color:var(--accent-text); display:inline-flex; align-items:center; gap:7px; }
+#main-nav [data-route="musync"] svg { width:1em; height:1em; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; }
+body.route-media #main-nav [data-route="musync"],body.route-musync #main-nav [data-route="musync"] { color:var(--accent)!important; }
+.header-left > .content-editor-trigger { width:36px; height:42px; color:var(--accent-text); flex:none; }
+body.route-media .header-left > .content-editor-trigger,body.route-musync .header-left > .content-editor-trigger { color:var(--accent); }
+.content-editor-trigger[hidden],#main-nav [data-route="musync"][hidden] { display:none!important; }
 .content-editor-trigger[hidden] { display:none; }
 body.route-media #main-nav > a.content-editor-trigger { color:var(--accent)!important; }
 .dashboard-grid { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr); gap:24px; align-items:start; }
@@ -313,17 +325,17 @@ body:has(.site-header.header-hidden) .editor-section-nav { box-shadow:0 18px 42p
 .editor-member-row { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
 .editor-member-row label:nth-child(3),.editor-member-row label:nth-child(4) { grid-column:1/-1; }
 .editor-social-row { grid-template-columns:minmax(150px,.7fr) minmax(250px,1.6fr) auto; }
-.editor-user-row { grid-template-columns:minmax(0,.78fr) minmax(0,.88fr) minmax(0,.9fr) minmax(185px,1.05fr) auto; gap:8px; align-items:end; }
+.editor-user-row { grid-template-columns:minmax(70px,.78fr) minmax(65px,.88fr) minmax(65px,.65fr) minmax(240px,1.3fr) auto; gap:8px; align-items:end; }
 .editor-user-row > label { min-width:0; }
 .editor-user-row > .editor-row-actions { min-width:118px; justify-content:flex-end; }
-.editor-user-access { min-width:185px; min-height:44px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; gap:4px; }
+.editor-user-access { min-width:240px; min-height:44px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:center; gap:4px; }
 .editor-user-access label { min-width:0; position:relative; cursor:pointer; }
 .editor-user-access input { position:absolute; width:1px; height:1px; opacity:0; }
 .editor-user-access span { min-width:0; min-height:40px; padding:0 6px; border:1px solid var(--line); border-radius:10px; display:flex; align-items:center; justify-content:flex-start; gap:5px; overflow:hidden; color:var(--ink-soft); background:white; font-size:8px; font-weight:750; white-space:nowrap; transition:border-color .2s ease,background .2s ease,color .2s ease; }
 .editor-user-access span::before { content:""; width:11px; height:11px; flex:0 0 11px; border:1px solid color-mix(in srgb,var(--ink-soft) 52%,var(--line)); border-radius:3px; display:grid; place-items:center; color:white; background:white; font-size:8px; line-height:1; }
 .editor-user-access label:hover span { border-color:color-mix(in srgb,var(--ink) 28%,var(--line)); background:color-mix(in srgb,var(--ink) 4%,white); }
-.editor-user-access input:checked + span { color:#6f3e2a; border-color:color-mix(in srgb,#9f6243 58%,var(--line)); background:color-mix(in srgb,#c77b52 13%,white); }
-.editor-user-access input:checked + span::before { content:"✓"; border-color:#9f6243; background:#9f6243; }
+.editor-user-access input:checked + span { color:var(--accent-text); border-color:color-mix(in srgb,var(--accent-disc) 58%,var(--line)); background:color-mix(in srgb,var(--accent) 18%,white); }
+.editor-user-access input:checked + span::before { content:"✓"; color:var(--accent-contrast); border-color:var(--accent-disc); background:var(--accent-disc); }
 .editor-user-access input:focus-visible + span { outline:3px solid color-mix(in srgb,var(--ink) 14%,transparent); outline-offset:2px; }
 .editor-password-field { position:relative; }
 .editor-password-field input { padding-right:43px; }
@@ -467,7 +479,7 @@ body.route-media.admin-mode .account-avatar,body.route-musync.admin-mode .accoun
 }
 
 [data-page-view][hidden] { display:none!important; }
-html[data-route="navies-live"] { background:#12344b; }
+html[data-route="nva-live"] { background:#12344b; }
 html[data-route="espacio-navy"] { background:#eef3f4; }
 body.route-media { color:#f6f8f9; background:#091b2a; }
 body.route-media .site-header { color:white; background:transparent; border-color:transparent; }
@@ -502,13 +514,33 @@ body.route-space footer { background:linear-gradient(180deg,#eef3f4 0%,color-mix
   body.route-media .site-header .brand { color:white!important; }
   body.route-media #main-nav::after,
   body.route-media .mobile-nav-overlay::after { color:rgba(255,255,255,.62); }
-  body.route-media #page-navies-live,
-  body.route-media #page-navies-live h1,
-  body.route-media #page-navies-live p,
-  body.route-media #page-navies-live .eyebrow { color:white!important; }
+  body.route-media #page-nva-live,
+  body.route-media #page-nva-live h1,
+  body.route-media #page-nva-live p,
+  body.route-media #page-nva-live .eyebrow { color:white!important; }
   body.route-musync #main-nav,body.route-musync .mobile-nav-overlay { color:white; background:#0d2a43; }
   body.route-musync #main-nav > a,body.route-musync .mobile-nav-overlay > a,body.route-musync .site-header .brand { color:white!important; }
 }
 @media (max-width:600px) {
   .dashboard-bar .ensemble-switcher { margin:4px 0 0; }
+}
+.editor-translation-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+.editor-translation-toolbar > p { display:none; }
+.editor-translation-languages { width:max-content; max-width:100%; }
+[data-editor-translation-group="texts"], [data-editor-translation-group="members"] { grid-template-columns:1fr; }
+[data-editor-translation-group="concerts"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.editor-translation-member { background:rgba(255,255,255,.55); }
+.editor-translation-more { padding:0 20px; border:1px solid var(--line); border-radius:18px; background:rgba(255,255,255,.45); }
+.editor-translation-more[hidden] { display:none; }
+.editor-translation-more summary { padding:17px 0; color:var(--ink); font:700 13px 'DM Sans',sans-serif; cursor:pointer; }
+.editor-translation-more .editor-translation-fields { grid-template-columns:repeat(2,minmax(0,1fr)); padding:0 0 18px; }
+.editor-live-chapter { display:grid; grid-template-columns:minmax(0,1fr) 130px 38px; align-items:end; gap:12px; margin-bottom:10px; }
+.editor-live-chapter label { display:grid; gap:6px; font-size:11px; font-weight:700; }
+.editor-live-chapter input { width:100%; min-width:0; height:42px; padding:0 12px; border:1px solid var(--line); border-radius:10px; font:500 14px 'DM Sans',sans-serif; }
+.editor-live-chapter button { width:38px; height:42px; border:0; background:transparent; color:var(--ink); font-size:22px; cursor:pointer; }
+@media(max-width:600px){.editor-live-chapter{grid-template-columns:minmax(0,1fr) 94px 32px;gap:7px}[data-editor-translation-group="concerts"],.editor-translation-more .editor-translation-fields{grid-template-columns:1fr}.content-editor-tabs.is-mobile-open{max-height:250px}}
+
+.content-editor-status { top:var(--status-top,0px); bottom:auto; }
+@media (max-width:900px) {
+  .content-editor-status { top:calc(var(--status-top,0px) + 50px); right:var(--status-right,0px); }
 }

@@ -4,10 +4,50 @@
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
 import re
+import ssl
+from urllib.request import Request, urlopen
+from urllib.error import URLError
+
+
+LIVE_VIDEO = "https://drive.usercontent.google.com/download?id=1LR7CY56kz6S5zpzZQDcAL7K7vBC62P1u&export=download&confirm=t"
 
 
 class RangeRequestHandler(SimpleHTTPRequestHandler):
     range_to_send = None
+
+    def do_GET(self):
+        if self.path == "/live-video":
+            return self.serve_live_video()
+        return super().do_GET()
+
+    def do_HEAD(self):
+        if self.path == "/live-video":
+            return self.serve_live_video(head=True)
+        return super().do_HEAD()
+
+    def serve_live_video(self, head=False):
+        headers = {"Range": self.headers["Range"]} if self.headers.get("Range") else {}
+        try:
+            with urlopen(Request(LIVE_VIDEO, headers=headers, method="HEAD" if head else "GET"), timeout=20, context=ssl.create_default_context(cafile="/etc/ssl/cert.pem")) as source:
+                if source.headers.get_content_type() != "video/mp4":
+                    self.send_error(502, "Drive did not return a video")
+                    return
+                self.send_response(source.status)
+                for name in ("Content-Length", "Content-Range", "Accept-Ranges"):
+                    if source.headers.get(name):
+                        self.send_header(name, source.headers[name])
+                self.send_header("Content-Type", "video/mp4")
+                self.send_header("Content-Disposition", "inline")
+                self.end_headers()
+                if not head:
+                    while chunk := source.read(256 * 1024):
+                        self.wfile.write(chunk)
+        except (URLError, OSError, BrokenPipeError):
+            if not self.wfile.closed:
+                try:
+                    self.send_error(502, "Drive video unavailable")
+                except (OSError, BrokenPipeError):
+                    pass
 
     def send_head(self):
         path = self.translate_path(self.path)
