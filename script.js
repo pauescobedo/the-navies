@@ -42,6 +42,10 @@ menuButton.addEventListener('click', () => {
   document.body.classList.add('menu-open');
 });
 
+const navyAudioChapters = {
+  'naviesdad/santa-claus-rudolph':[['Mariah', 0], ['Rudolph', 116], ['Bruce', 190 + 2 / 3]],
+  'naviesdad/medley-final':[['Jingle Bells', 0], ['Jingle Bell Rock', 104 + 1 / 3], ['Feliz Navidad', 170 + 1 / 3]]
+};
 const pageViews = [...document.querySelectorAll('[data-page-view]')];
 let revealObserver = null;
 let localizedSpaceTitle = 'Espacio Navy';
@@ -59,7 +63,7 @@ const countdownAudio = document.querySelector('#countdown-audio');
 const countdownVolume = document.querySelector('#countdown-volume');
 let cachedSiteSettings = {};
 try { cachedSiteSettings = JSON.parse(localStorage.getItem('navies-site-settings') || '{}') || {}; } catch (_) {}
-const concertMoment = new Date('2026-11-21T14:00:00+01:00').getTime();
+let concertMoment = new Date('2026-11-21T14:00:00+01:00').getTime();
 const countdownTracks = [
   { file:'shake-it-off', artist:'Taylor Swift', title:'Shake It Off', start:163, end:216, fadeAtEnd:true },
   { file:'baby-one-more-time', artist:'Britney Spears', title:'…Baby One More Time', start:166, end:210, fadeAtEnd:true },
@@ -68,12 +72,40 @@ const countdownTracks = [
   { file:'the-final-countdown', artist:'Europe', title:'The Final Countdown', start:244, fadeAtEnd:true },
   { file:'have-you-ever-seen-the-rain', artist:'Creedence Clearwater Revival', title:'Have You Ever Seen the Rain?', start:101, fadeAtEnd:true }
 ];
+const naviesdadSiteTracks = [
+  { file:'all-i-want-for-christmas-is-you', artist:'Mariah Carey', title:'All I Want for Christmas Is You' },
+  { file:'last-christmas', artist:'Wham!', title:'Last Christmas' },
+  { file:'ambiente/santa-claus-bruce-springsteen', artist:'Bruce Springsteen', title:'Santa Claus Is Comin’ to Town' },
+  { file:'ambiente/santa-claus-mariah-carey', artist:'Mariah Carey', title:'Santa Claus Is Comin’ to Town' },
+  { file:'ambiente/rudolph-the-red-nosed-reindeer', title:'Rudolph the Red-Nosed Reindeer' },
+  { file:'ambiente/jingle-bells', title:'Jingle Bells' },
+  { file:'ambiente/jingle-bell-rock', title:'Jingle Bell Rock' },
+  { file:'ambiente/feliz-navidad', title:'Feliz Navidad' }
+];
+const naviesdadCountdownTracks = [
+  ['all-i-want-for-christmas-is-you','all-i-want-for-christmas-is-you',82,102],
+  ['last-christmas','last-christmas',17,54],
+  ['ambiente/santa-claus-mariah-carey','santa-claus-rudolph',0,41],
+  ['ambiente/rudolph-the-red-nosed-reindeer','santa-claus-rudolph',139,163],
+  ['ambiente/santa-claus-bruce-springsteen','santa-claus-rudolph',322,360],
+  ['ambiente/jingle-bells','medley-final',62,104],
+  ['ambiente/jingle-bell-rock','medley-final',143,170],
+  ['ambiente/feliz-navidad','medley-final',230,265]
+].map(([file, source, start, end]) => ({
+  ...naviesdadSiteTracks.find(track => track.file === file),
+  source:`naviesdad/${source}`, start, end, fadeAtEnd:true, fadeDuration:1500
+}));
+const countdownSongOptions = [...countdownTracks, ...naviesdadCountdownTracks];
+let countdownPlaylist = countdownTracks;
+let countdownPlaybackKey = '';
+let countdownEvent;
+let countdownEventTranslations;
 let siteMusicVolume = Number.isFinite(Number(cachedSiteSettings.initialVolume)) ? Math.max(0, Math.min(100, Number(cachedSiteSettings.initialVolume))) / 100 : .34;
 let countdownMusicVolume = siteMusicVolume * .7;
 let countdownExperienceEnabled = cachedSiteSettings.countdownEnabled !== false;
 const countdownFadeInDuration = 1600;
 const countdownFadeOutDuration = 2000;
-let countdownTrackIndex = Math.floor(Math.random() * countdownTracks.length);
+let countdownTrackIndex = 0;
 let countdownTimer = null;
 let countdownFadeFrame = null;
 let countdownEndFadeStarted = false;
@@ -105,7 +137,7 @@ function ensureAudioGain(audio) {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) return null;
   naviesMobileAudioPending.add(audio);
-  naviesMobileAudioLevels.set(audio, Number.isFinite(audio.volume) ? audio.volume : 1);
+  if (!naviesMobileAudioLevels.has(audio)) naviesMobileAudioLevels.set(audio, Number.isFinite(audio.volume) ? audio.volume : 1);
   const intendedMutedState = naviesMobileAudioMuted.get(audio) ?? audio.muted;
   naviesMobileAudioMuted.set(audio, intendedMutedState);
   audio.muted = true;
@@ -176,8 +208,76 @@ function isAudioMuted(audio) {
   return naviesMobileAudioMuted.get(audio) ?? audio.muted;
 }
 
-function shuffledTrackIndexes(avoidFirstIndex = -1) {
-  const indexes = countdownTracks.map((_, index) => index);
+function createNavyChapterPlayer(audio) {
+  let activeJump = null;
+
+  function cancel() {
+    if (!activeJump) return;
+    const jump = activeJump;
+    activeJump = null;
+    jump.controller.abort();
+    clearTimeout(jump.timeout);
+    cancelAnimationFrame(jump.frame);
+    if (jump.level !== null) setAudioLevel(audio, jump.level);
+  }
+
+  function play(seconds, onSeek) {
+    cancel();
+    const jump = { controller:new AbortController(), level:null, frame:null, timeout:null };
+    const options = { signal:jump.controller.signal };
+    activeJump = jump;
+    if (seconds > 0) {
+      jump.level = getAudioLevel(audio);
+      ensureAudioGain(audio);
+      resumeNaviesAudio();
+      setAudioLevel(audio, 0);
+    }
+
+    let applied = false;
+    const startFade = () => {
+      if (!applied || audio.seeking || audio.paused || audio.readyState < 2) return;
+      if (jump.frame !== null) return;
+      if (jump.level === null) {
+        cancel();
+        return;
+      }
+      clearTimeout(jump.timeout);
+      const startedAt = performance.now();
+      const tick = (now) => {
+        const progress = Math.min(1, (now - startedAt) / 1000);
+        setAudioLevel(audio, jump.level * progress);
+        if (progress < 1) jump.frame = requestAnimationFrame(tick);
+        else cancel();
+      };
+      jump.frame = requestAnimationFrame(tick);
+    };
+
+    const applySeek = () => {
+      const target = Number.isFinite(audio.duration) ? Math.min(seconds, audio.duration) : seconds;
+      audio.currentTime = target;
+      applied = true;
+      onSeek?.();
+      startFade();
+    };
+
+    for (const event of ['seeked', 'playing', 'timeupdate']) {
+      audio.addEventListener(event, startFade, options);
+    }
+    jump.timeout = setTimeout(() => {
+      if (activeJump === jump) cancel();
+    }, 8000);
+    if (audio.readyState >= 1) applySeek();
+    else audio.addEventListener('loadedmetadata', applySeek, { ...options, once:true });
+
+    audio.play().catch(() => {
+      if (activeJump === jump) cancel();
+    });
+  }
+  return { play, cancel };
+}
+
+function shuffledTrackIndexes(avoidFirstIndex = -1, tracks = countdownTracks) {
+  const indexes = tracks.map((_, index) => index);
   for (let index = indexes.length - 1; index > 0; index -= 1) {
     const randomIndex = Math.floor(Math.random() * (index + 1));
     [indexes[index], indexes[randomIndex]] = [indexes[randomIndex], indexes[index]];
@@ -186,11 +286,49 @@ function shuffledTrackIndexes(avoidFirstIndex = -1) {
   return indexes;
 }
 
+function configureCountdownPlaylist(settings) {
+  const mode = settings.countdownPlayback || 'random-navies';
+  const customId = mode === 'custom' ? settings.countdownSongId : '';
+  const key = `${mode}:${customId || ''}`;
+  if (key === countdownPlaybackKey) return;
+  countdownPlaybackKey = key;
+  countdownPlaylist = mode === 'random-naviesdad' ? naviesdadCountdownTracks
+    : mode === 'custom' ? countdownSongOptions : countdownTracks;
+  const preferred = customId ? countdownPlaylist.findIndex(track => track.file === customId) : -1;
+  countdownTrackIndex = preferred >= 0 ? preferred : Math.floor(Math.random() * countdownPlaylist.length);
+  countdownTrackQueue = shuffledTrackIndexes(-1, countdownPlaylist).filter(index => index !== countdownTrackIndex);
+  countdownPreparation = null;
+  countdownPreparedIndex = -1;
+  countdownPreparationId += 1;
+}
+
+function applyCountdownEvent(event, translated = {}) {
+  countdownEvent = event;
+  countdownEventTranslations = translated;
+  if (!event?.date || !event.time) return;
+  const times = [event.time, event.secondTime].filter(Boolean);
+  const firstTime = [...times].sort()[0];
+  const wallTime = Date.parse(`${event.date}T${firstTime}:00Z`);
+  if (!Number.isFinite(wallTime)) return;
+  const madrid = new Intl.DateTimeFormat('en', { timeZone:'Europe/Madrid', timeZoneName:'shortOffset' });
+  const offset = Number(madrid.formatToParts(wallTime).find(part => part.type === 'timeZoneName')?.value.replace('GMT','')) || 0;
+  concertMoment = wallTime - offset * 3600000;
+  const copy = countdownEventTranslations[currentLanguage]?.texts;
+  const date = new Intl.DateTimeFormat(currentLanguage, { day:'numeric', month:'long', year:'numeric', timeZone:'Europe/Madrid' }).format(concertMoment);
+  countdownLanding.querySelector('#countdown-title').textContent = copy?.countdownTitle || event.name;
+  countdownLanding.querySelector('[data-i18n="countdownEventDate"]').textContent = date;
+  countdownLanding.querySelector('[data-i18n="countdownEventTime"]').textContent = times.join(' / ');
+  const place = countdownLanding.querySelector('[data-i18n="countdownEventVenue"]');
+  place.textContent = copy?.countdownVenue || event.location || '';
+  place.parentElement.hidden = !place.textContent;
+  updateCountdown();
+}
+
 function showCountdownTrackNotice(duration = 4000) {
   const notice = document.querySelector('#countdown-track-notice');
   if (!notice) return;
-  const track = countdownTracks[countdownTrackIndex];
-  notice.textContent = `${track.artist} — ${track.title}`;
+  const track = countdownPlaylist[countdownTrackIndex];
+  notice.textContent = track.artist ? `${track.artist} — ${track.title}` : track.title;
   notice.classList.add('is-visible');
   window.clearTimeout(countdownTrackNoticeTimer);
   if (duration > 0) countdownTrackNoticeTimer = window.setTimeout(() => notice.classList.remove('is-visible'), duration);
@@ -212,7 +350,8 @@ function updateCountdown() {
 
 function countdownAudioSource() {
   const prefix = window.__naviesForcedLanguage ? '../' : '';
-  return `${prefix}audios/the-navies/${countdownTracks[countdownTrackIndex].file}.mp3`;
+  const track = countdownPlaylist[countdownTrackIndex];
+  return `${prefix}audios/${track.source || `the-navies/${track.file}`}.mp3`;
 }
 
 function stopCountdownFade() {
@@ -243,8 +382,8 @@ function fadeCountdownAudio(targetVolume, duration, onComplete) {
 }
 
 function chooseNextCountdownTrack() {
-  if (countdownTracks.length < 2) return 0;
-  if (!countdownTrackQueue.length) countdownTrackQueue = shuffledTrackIndexes(countdownTrackIndex);
+  if (countdownPlaylist.length < 2) return 0;
+  if (!countdownTrackQueue.length) countdownTrackQueue = shuffledTrackIndexes(countdownTrackIndex, countdownPlaylist);
   return countdownTrackQueue.shift();
 }
 
@@ -253,7 +392,7 @@ function prepareCountdownTrack() {
   if (countdownPreparation && countdownPreparedIndex === countdownTrackIndex) return countdownPreparation;
   const preparationId = ++countdownPreparationId;
   const preparedTrackIndex = countdownTrackIndex;
-  const preparedTrack = countdownTracks[preparedTrackIndex];
+  const preparedTrack = countdownPlaylist[preparedTrackIndex];
   countdownEndFadeStarted = false;
   countdownHasPlayed = false;
   countdownStartConfirmed = false;
@@ -262,6 +401,7 @@ function prepareCountdownTrack() {
   countdownAudio.load();
   countdownPreparedIndex = preparedTrackIndex;
   countdownPreparation = new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reportError(), 12000);
     const setStartPoint = () => {
       cleanup();
       if (preparationId !== countdownPreparationId || preparedTrackIndex !== countdownTrackIndex) {
@@ -288,11 +428,14 @@ function prepareCountdownTrack() {
     };
     const reportError = () => {
       cleanup();
-      countdownPreparation = null;
-      countdownPreparedIndex = -1;
+      if (preparationId === countdownPreparationId) {
+        countdownPreparation = null;
+        countdownPreparedIndex = -1;
+      }
       reject(countdownAudio.error || new Error('Audio unavailable'));
     };
     const cleanup = () => {
+      clearTimeout(timeout);
       countdownAudio.removeEventListener('loadedmetadata', setStartPoint);
       countdownAudio.removeEventListener('error', reportError);
     };
@@ -305,12 +448,12 @@ function prepareCountdownTrack() {
   return countdownPreparation;
 }
 
-async function playPreparedCountdownTrack() {
+async function playPreparedCountdownTrack(playback) {
   if (!countdownAudio || countdownLeaving) return false;
   stopCountdownFade();
   resumeNaviesAudio();
   setAudioLevel(countdownAudio, 0);
-  const intendedStart = countdownTracks[countdownTrackIndex].start;
+  const intendedStart = countdownPlaylist[countdownTrackIndex].start;
   const trackIndexAtPlay = countdownTrackIndex;
   const enforceStartPoint = () => {
     if (countdownLeaving || countdownTrackIndex !== trackIndexAtPlay) return;
@@ -320,7 +463,7 @@ async function playPreparedCountdownTrack() {
   };
   enforceStartPoint();
   try {
-    await countdownAudio.play();
+    if (playback ? !(await playback) : !(await countdownAudio.play().then(() => true))) return false;
     setAudioLevel(countdownAudio, 0);
     enforceStartPoint();
     await new Promise((resolve) => {
@@ -341,7 +484,7 @@ async function playPreparedCountdownTrack() {
     countdownStartConfirmed = true;
     if (!countdownFadeInStarted) {
       countdownFadeInStarted = true;
-      fadeCountdownAudio(countdownMusicVolume, countdownFadeInDuration);
+      fadeCountdownAudio(countdownMusicVolume, countdownPlaylist[trackIndexAtPlay].fadeDuration || countdownFadeInDuration);
     }
     showCountdownTrackNotice();
     return true;
@@ -370,13 +513,31 @@ async function advanceCountdownTrack() {
   countdownChangingTrack = false;
 }
 
-async function revealCountdown() {
+let countdownGesturePlayback;
+function startCountdownFromGesture() {
+  if (countdownGesturePlayback) return countdownGesturePlayback;
+  ensureAudioGain(countdownAudio);
+  resumeNaviesAudio();
+  const preparation = prepareCountdownTrack();
+  const preparationId = countdownPreparationId;
+  setAudioLevel(countdownAudio, 0);
+  // Start playback within the tap, before waiting for metadata or audio gain.
+  const playback = countdownAudio.play().then(() => true, () => false);
+  countdownGesturePlayback = preparation
+    .then(() => preparationId === countdownPreparationId && playPreparedCountdownTrack(playback))
+    .catch(() => {
+      if (preparationId === countdownPreparationId) countdownAudio.pause();
+      return false;
+    })
+    .finally(() => { countdownGesturePlayback = null; });
+  return countdownGesturePlayback;
+}
+
+function revealCountdown() {
   sessionStorage.setItem('the-navies-countdown-revealed', '1');
   countdownStart.disabled = true;
   document.documentElement.classList.remove('countdown-welcome');
-  await Promise.resolve(ensureAudioGain(countdownAudio));
-  resumeNaviesAudio();
-  await startCountdownTrack();
+  startCountdownFromGesture();
 }
 
 function setCountdownVolumeLabel() {
@@ -388,6 +549,13 @@ function setCountdownVolumeLabel() {
 }
 
 function toggleCountdownVolume() {
+  if (!countdownHasPlayed && countdownAudio.paused && !countdownGesturePlayback) {
+    countdownMuted = false;
+    setAudioMuted(countdownAudio, false);
+    setCountdownVolumeLabel();
+    startCountdownFromGesture();
+    return;
+  }
   countdownMuted = !countdownMuted;
   setAudioMuted(countdownAudio, countdownMuted);
   setCountdownVolumeLabel();
@@ -426,11 +594,8 @@ function resetCountdownWelcomeState() {
   countdownHasPlayed = false;
   countdownStartConfirmed = false;
   countdownFadeInStarted = false;
-  countdownTrackIndex = Math.floor(Math.random() * countdownTracks.length);
-  countdownPreparation = null;
-  countdownPreparedIndex = -1;
-  countdownPreparationId += 1;
-  countdownTrackQueue = shuffledTrackIndexes().filter((index) => index !== countdownTrackIndex);
+  countdownPlaybackKey = '';
+  configureCountdownPlaylist(cachedSiteSettings);
   countdownStart.disabled = false;
   sessionStorage.removeItem('the-navies-countdown-revealed');
   document.documentElement.classList.remove('countdown-exiting');
@@ -472,8 +637,8 @@ function leaveCountdown() {
   countdownLeaving = true;
   window.clearTimeout(countdownPreloadTimer);
   document.documentElement.classList.remove('countdown-preloading');
-  const handoffIndex = countdownTrackIndex;
-  prepareSiteMusicFromCountdown(handoffIndex);
+  const handoffIndex = siteMusicTracks.findIndex(track => track.file === countdownPlaylist[countdownTrackIndex]?.file);
+  if (handoffIndex >= 0) prepareSiteMusicTrack(handoffIndex);
   if (countdownTimer !== null) {
     window.clearInterval(countdownTimer);
     countdownTimer = null;
@@ -521,13 +686,14 @@ if (countdownLanding) {
   });
   countdownAudio.addEventListener('timeupdate', () => {
     if (!countdownHasPlayed || countdownChangingTrack || countdownLeaving) return;
-    const track = countdownTracks[countdownTrackIndex];
+    const track = countdownPlaylist[countdownTrackIndex];
     const trackEnd = track.end || countdownAudio.duration;
     if (!Number.isFinite(trackEnd)) return;
     const remaining = trackEnd - countdownAudio.currentTime;
-    if (track.fadeAtEnd && !countdownEndFadeStarted && remaining <= 2.1 && remaining > 0) {
+    const fadeDuration = track.fadeDuration || countdownFadeOutDuration;
+    if (track.fadeAtEnd && !countdownEndFadeStarted && remaining <= fadeDuration / 1000 && remaining > 0) {
       countdownEndFadeStarted = true;
-      fadeCountdownAudio(0, Math.min(countdownFadeOutDuration, remaining * 1000));
+      fadeCountdownAudio(0, Math.min(fadeDuration, remaining * 1000));
     }
     if (track.end && remaining <= 0) advanceCountdownTrack();
   });
@@ -535,6 +701,7 @@ if (countdownLanding) {
     if (!countdownHasPlayed || countdownChangingTrack || countdownLeaving) return;
     advanceCountdownTrack();
   });
+  configureCountdownPlaylist(cachedSiteSettings);
   if (document.documentElement.classList.contains('countdown-entry')) {
     activateCountdownExperience();
     if (document.documentElement.classList.contains('countdown-welcome')) startCountdownPreload();
@@ -556,7 +723,6 @@ function routeFromHash() {
 function showPage(route, updateHistory = true, editorLinkActive = false) {
   const selectedRoute = routeDetails[route] ? route : 'home';
   const selectedView = pageViews.find((view) => view.dataset.pageView === selectedRoute);
-  window.dispatchEvent(new CustomEvent('navies-route-change', { detail:{ route:selectedRoute } }));
   document.documentElement.dataset.route = selectedRoute;
   window.naviesRefreshFavicon?.();
   pageViews.forEach((view) => {
@@ -595,13 +761,19 @@ function showPage(route, updateHistory = true, editorLinkActive = false) {
   }
   document.title = selectedRoute === 'espacio-navy' ? localizedSpaceTitle : routeDetails[selectedRoute].title;
   if (updateHistory) history.pushState({ route:selectedRoute }, '', routeDetails[selectedRoute].hash);
+  window.dispatchEvent(new CustomEvent('navies-route-change', { detail:{ route:selectedRoute } }));
   window.scrollTo({ top:0, left:0, behavior:'instant' });
   requestAnimationFrame(() => {
     window.dispatchEvent(new Event('scroll'));
-    if (!revealObserver || !selectedView) return;
+    if (!selectedView || selectedView.hidden) return;
     const revealElements = selectedView.querySelectorAll('.reveal');
     requestAnimationFrame(() => {
+      if (selectedView.hidden) return;
       revealElements.forEach((element) => {
+        if (!revealObserver) {
+          element.classList.add('visible');
+          return;
+        }
         const bounds = element.getBoundingClientRect();
         if (bounds.top < window.innerHeight * .94 && bounds.bottom > 0) element.classList.add('visible');
         else revealObserver.observe(element);
@@ -618,7 +790,9 @@ window.naviesShowEditorHost = () => {
   setEditorAddress(false);
 };
 window.naviesRegisterPageView = (view) => {
-  if (view && !pageViews.includes(view)) pageViews.push(view);
+  if (!view || pageViews.includes(view)) return;
+  pageViews.push(view);
+  if (view.dataset.pageView === routeFromHash()) showPage(view.dataset.pageView, false);
 };
 window.naviesOpenRoute = (route, updateHistory = true) => showPage(routeDetails[route] ? route : 'home', updateHistory, false);
 window.naviesMarkEditorRoute = () => setEditorAddress(false);
@@ -737,6 +911,7 @@ if (smoothWheelEnabled) {
   }, { passive:true });
 }
 
+let currentLanguage = 'es';
 const translations = {
   es: { navLive:'Directo', navSound:'Sonido', navBand:'La banda', navContact:'Contacto', heroTitle:'Clásicos de siempre.<br><em>En directo, como nunca.</em>', heroIntro:'Somos siete músicos jóvenes unidos por las ganas de tocar en directo y llevar clásicos del rock y del pop a cada escenario con energía y personalidad.', nextShow:'Próximo concierto', hireBand:'Contrata a la banda', liveLabel:'En directo', liveTitle:'Nuestro próximo concierto<br>empieza aquí.', comingSoon:'Próximamente', venue:'Plaza Masadas', time:'13:00h', onlyDate:'Por ahora, esta es nuestra única fecha anunciada.', soundLabel:'Nuestro sonido', soundBody:'Una mezcla de clásicos del rock, grandes canciones pop y esos himnos que todo el mundo reconoce desde el primer acorde. Siete músicos, voces compartidas y un directo pensado para conectar, cantar y disfrutar juntos.', examples:'Ejemplos de repertorio', exampleNote:'Ejemplos orientativos; el repertorio puede variar.', bandTitle:'Siete músicos.<br>Una sola corriente.', bandBody:'Somos siete jóvenes apasionados por la música, unidos por las ganas de tocar, aprender y disfrutar juntos sobre el escenario.', vocals:'Voz', bass:'Bajo', guitar:'Guitarra', keys:'Teclados', drums:'Batería', contactTitle:'Hablemos.', contactBody:'Si quieres contarnos una propuesta o hablar con nosotros, escríbenos.' },
   ca: { navLive:'Directe', navSound:'So', navBand:'La banda', navContact:'Contacte', heroTitle:'Clàssics de sempre.<br><em>En directe, com mai.</em>', heroIntro:'Som set músics joves units per les ganes de tocar en directe i portar clàssics del rock i del pop a cada escenari amb energia i personalitat.', nextShow:'Pròxim concert', hireBand:'Contracta la banda', liveLabel:'En directe', liveTitle:'El nostre pròxim concert<br>comença aquí.', comingSoon:'Pròximament', venue:'Plaça Masadas', time:'13:00 h', onlyDate:'De moment, aquesta és l’única data anunciada.', soundLabel:'El nostre so', soundBody:'Una barreja de clàssics del rock, grans cançons pop i aquells himnes que tothom reconeix des del primer acord. Set músics, veus compartides i un directe pensat per connectar, cantar i gaudir junts.', examples:'Exemples de repertori', exampleNote:'Exemples orientatius; el repertori pot variar.', bandTitle:'Set músics.<br>Un sol corrent.', bandBody:'Tres cantants al davant i una banda completa al darrere. The Navies recupera grans cançons respectant-ne l’essència, amb personalitat pròpia i l’energia de set músics tocant junts.', vocals:'Veu', bass:'Baix', guitar:'Guitarra', keys:'Teclats', drums:'Bateria', contactTitle:'Muntem<br>la pròxima?', contactBody:'Concerts, sales, festes de barri, festivals i esdeveniments. Escriu-nos i en parlem.' },
@@ -890,11 +1065,11 @@ Object.assign(translations.en, { groupVocals:'Aina, Candela and Mariona Escobedo
 Object.assign(translations.fr, { groupVocals:'Aina, Candela et Mariona Escobedo', groupBass:'Emma' });
 Object.assign(translations.it, { groupVocals:'Aina, Candela e Mariona Escobedo', groupBass:'Emma' });
 
-Object.assign(translations.es, { countdownWelcomeTitle:'Algo está a punto de sonar', countdownWelcomeCopy:'El 21 de noviembre, siete músicos y un escenario te esperan en Plaza Masadas. El resto, lo tendrás que descubrir en directo.', countdownWelcomeStart:'Descubrir', countdownEventDate:'21 DE NOVIEMBRE', countdownEventTime:'13:00', countdownPlaceLabel:'Lugar', countdownDays:'Días', countdownHours:'Horas', countdownMinutes:'Minutos', countdownSeconds:'Segundos', countdownEnter:'Ir a inicio', memberContinuation:'…a cargo de', memberDialogVocals:'En las <em>voces</em>…', memberDialogBass:'En el <em>bajo</em>…', memberDialogGuitar:'En la <em>guitarra</em>…', memberDialogKeys:'En los <em>teclados</em>…', memberDialogDrums:'En la <em>batería</em>…', countdownEventTime:'13:00', countdownEventVenue:'PLAZA MASADAS', countdownKicker:'Próximo concierto', countdownDateLabel:'Fecha', countdownTimeLabel:'Hora' });
-Object.assign(translations.ca, { countdownWelcomeTitle:'Alguna cosa està a punt de sonar', countdownWelcomeCopy:'El 21 de novembre, set músics i un escenari t’esperen a Plaza Masadas. La resta, l’hauràs de descobrir en directe.', countdownWelcomeStart:'Descobrir', countdownEventDate:'21 DE NOVEMBRE', countdownEventTime:'13:00', countdownEventVenue:'PLAZA MASADAS', countdownKicker:'Pròxim concert', countdownDateLabel:'Data', countdownTimeLabel:'Hora', countdownPlaceLabel:'Lloc', countdownDays:'Dies', countdownHours:'Hores', countdownMinutes:'Minuts', countdownSeconds:'Segons', countdownEnter:'Anar a l’inici', memberInCharge:'A càrrec de', memberDialogKeys:'Als <em>teclats</em>', memberDialogDrums:'A la <em>bateria</em>' });
-Object.assign(translations.en, { countdownWelcomeTitle:'Something is about to begin', countdownWelcomeCopy:'On 21 November, seven musicians and one stage await you at Plaza Masadas. The rest, you’ll have to discover live.', countdownWelcomeStart:'Discover', countdownEventDate:'21 NOVEMBER', countdownEventTime:'13:00', countdownEventVenue:'PLAZA MASADAS', countdownKicker:'Next show', countdownDateLabel:'Date', countdownTimeLabel:'Time', countdownPlaceLabel:'Venue', countdownDays:'Days', countdownHours:'Hours', countdownMinutes:'Minutes', countdownSeconds:'Seconds', countdownEnter:'Go to homepage', memberInCharge:'Featuring', memberDialogKeys:'On <em>keys</em>', memberDialogDrums:'On <em>drums</em>' });
-Object.assign(translations.it, { countdownWelcomeTitle:'Qualcosa sta per iniziare', countdownWelcomeCopy:'Il 21 novembre, sette musicisti e un palco ti aspettano a Plaza Masadas. Il resto dovrai scoprirlo dal vivo.', countdownWelcomeStart:'Scopri', countdownEventDate:'21 NOVEMBRE', countdownEventTime:'13:00', countdownEventVenue:'PLAZA MASADAS', countdownKicker:'Prossimo concerto', countdownDateLabel:'Data', countdownTimeLabel:'Ora', countdownPlaceLabel:'Luogo', countdownDays:'Giorni', countdownHours:'Ore', countdownMinutes:'Minuti', countdownSeconds:'Secondi', countdownEnter:'Vai alla home', memberInCharge:'Con', memberDialogKeys:'Alle <em>tastiere</em>', memberDialogDrums:'Alla <em>batteria</em>' });
-Object.assign(translations.fr, { countdownWelcomeTitle:'Quelque chose va commencer', countdownWelcomeCopy:'Le 21 novembre, sept musiciens et une scène vous attendent à Plaza Masadas. Le reste sera à découvrir en concert.', countdownWelcomeStart:'Découvrir', countdownEventDate:'21 NOVEMBRE', countdownEventTime:'13:00', countdownEventVenue:'PLAZA MASADAS', countdownKicker:'Prochain concert', countdownDateLabel:'Date', countdownTimeLabel:'Heure', countdownPlaceLabel:'Lieu', countdownDays:'Jours', countdownHours:'Heures', countdownMinutes:'Minutes', countdownSeconds:'Secondes', countdownEnter:'Aller à l’accueil', memberInCharge:'Avec', memberDialogKeys:'Aux <em>claviers</em>', memberDialogDrums:'À la <em>batterie</em>' });
+Object.assign(translations.es, { countdownWelcomeTitle:'Algo está a punto de sonar', countdownWelcomeCopy:'Siete músicos y un escenario te esperan. El resto, lo tendrás que descubrir en directo.', countdownWelcomeStart:'Descubrir', countdownEventDate:'21 DE NOVIEMBRE', countdownEventTime:'13:00', countdownPlaceLabel:'Lugar', countdownDays:'Días', countdownHours:'Horas', countdownMinutes:'Minutos', countdownSeconds:'Segundos', countdownEnter:'Ir a inicio', memberContinuation:'…a cargo de', memberDialogVocals:'En las <em>voces</em>…', memberDialogBass:'En el <em>bajo</em>…', memberDialogGuitar:'En la <em>guitarra</em>…', memberDialogKeys:'En los <em>teclados</em>…', memberDialogDrums:'En la <em>batería</em>…', countdownEventTime:'13:00', countdownEventVenue:'PLAZA MASADAS', countdownKicker:'Próximo concierto', countdownDateLabel:'Fecha', countdownTimeLabel:'Hora' });
+Object.assign(translations.ca, { countdownWelcomeTitle:'Alguna cosa està a punt de sonar', countdownWelcomeCopy:'Set músics i un escenari t’esperen. La resta, l’hauràs de descobrir en directe.', countdownWelcomeStart:'Descobrir', countdownEventDate:'21 DE NOVEMBRE', countdownEventTime:'13:00', countdownEventVenue:'PLAZA MASADAS', countdownKicker:'Pròxim concert', countdownDateLabel:'Data', countdownTimeLabel:'Hora', countdownPlaceLabel:'Lloc', countdownDays:'Dies', countdownHours:'Hores', countdownMinutes:'Minuts', countdownSeconds:'Segons', countdownEnter:'Anar a l’inici', memberInCharge:'A càrrec de', memberDialogKeys:'Als <em>teclats</em>', memberDialogDrums:'A la <em>bateria</em>' });
+Object.assign(translations.en, { countdownWelcomeTitle:'Something is about to begin', countdownWelcomeCopy:'Seven musicians and one stage await you. The rest, you’ll have to discover live.', countdownWelcomeStart:'Discover', countdownEventDate:'21 NOVEMBER', countdownEventTime:'13:00', countdownEventVenue:'PLAZA MASADAS', countdownKicker:'Next show', countdownDateLabel:'Date', countdownTimeLabel:'Time', countdownPlaceLabel:'Venue', countdownDays:'Days', countdownHours:'Hours', countdownMinutes:'Minutes', countdownSeconds:'Seconds', countdownEnter:'Go to homepage', memberInCharge:'Featuring', memberDialogKeys:'On <em>keys</em>', memberDialogDrums:'On <em>drums</em>' });
+Object.assign(translations.it, { countdownWelcomeTitle:'Qualcosa sta per iniziare', countdownWelcomeCopy:'Sette musicisti e un palco ti aspettano. Il resto dovrai scoprirlo dal vivo.', countdownWelcomeStart:'Scopri', countdownEventDate:'21 NOVEMBRE', countdownEventTime:'13:00', countdownEventVenue:'PLAZA MASADAS', countdownKicker:'Prossimo concerto', countdownDateLabel:'Data', countdownTimeLabel:'Ora', countdownPlaceLabel:'Luogo', countdownDays:'Giorni', countdownHours:'Ore', countdownMinutes:'Minuti', countdownSeconds:'Secondi', countdownEnter:'Vai alla home', memberInCharge:'Con', memberDialogKeys:'Alle <em>tastiere</em>', memberDialogDrums:'Alla <em>batteria</em>' });
+Object.assign(translations.fr, { countdownWelcomeTitle:'Quelque chose va commencer', countdownWelcomeCopy:'Sept musiciens et une scène vous attendent. Le reste sera à découvrir en concert.', countdownWelcomeStart:'Découvrir', countdownEventDate:'21 NOVEMBRE', countdownEventTime:'13:00', countdownEventVenue:'PLAZA MASADAS', countdownKicker:'Prochain concert', countdownDateLabel:'Date', countdownTimeLabel:'Heure', countdownPlaceLabel:'Lieu', countdownDays:'Jours', countdownHours:'Heures', countdownMinutes:'Minutes', countdownSeconds:'Secondes', countdownEnter:'Aller à l’accueil', memberInCharge:'Avec', memberDialogKeys:'Aux <em>claviers</em>', memberDialogDrums:'À la <em>batterie</em>' });
 Object.assign(translations.ca, { memberContinuation:'…a càrrec de', memberDialogVocals:'En les <em>veus</em>…', memberDialogBass:'En el <em>baix</em>…', memberDialogGuitar:'En la <em>guitarra</em>…', memberDialogKeys:'En els <em>teclats</em>…', memberDialogDrums:'En la <em>bateria</em>…' });
 Object.assign(translations.en, { memberContinuation:'…featuring', memberDialogVocals:'On <em>vocals</em>…', memberDialogBass:'On <em>bass</em>…', memberDialogGuitar:'On <em>guitar</em>…', memberDialogKeys:'On <em>keyboards</em>…', memberDialogDrums:'On <em>drums</em>…' });
 Object.assign(translations.it, { memberContinuation:'…con', memberDialogVocals:'Alle <em>voci</em>…', memberDialogBass:'Al <em>basso</em>…', memberDialogGuitar:'Alla <em>chitarra</em>…', memberDialogKeys:'Alle <em>tastiere</em>…', memberDialogDrums:'Alla <em>batteria</em>…' });
@@ -946,8 +1121,8 @@ let footerQuickCloseTimer = null;
 let footerQuickTrackTimer = null;
 function showFooterQuickTrack() {
   if (siteMusicIndex < 0) return;
-  const track = countdownTracks[siteMusicIndex];
-  footerQuickTrack.textContent = `${track.artist} — ${track.title}`;
+  const track = siteMusicTracks[siteMusicIndex];
+  footerQuickTrack.textContent = track.artist ? `${track.artist} — ${track.title}` : track.title;
   window.clearTimeout(footerQuickTrackTimer);
   footerQuickTrack.classList.remove('is-visible');
   footerQuickPlayer.classList.remove('track-visible');
@@ -1046,6 +1221,7 @@ new IntersectionObserver(([entry]) => {
     setFooterQuickOpen(false);
   }
 }, { threshold:.08 }).observe(seasonControl.querySelector('.site-music-player'));
+let siteMusicTracks = countdownTracks;
 let siteMusicIndex = -1;
 let siteMusicQueue = shuffledTrackIndexes();
 let siteMusicHistory = [];
@@ -1053,6 +1229,7 @@ let siteMusicFadeFrame = null;
 let siteMusicEndFadeStarted = false;
 
 window.naviesConfigureSiteMusic = (settings = {}) => {
+  cachedSiteSettings = { ...cachedSiteSettings, ...settings };
   if (siteMusicIndex >= 0 && !siteMusicAudio.paused) return;
   if (siteMusicIndex >= 0) {
     siteMusicAudio.pause();
@@ -1061,18 +1238,19 @@ window.naviesConfigureSiteMusic = (settings = {}) => {
     siteMusicHistory = [];
   }
   const customIndex = settings.initialPlayback === 'custom'
-    ? countdownTracks.findIndex((track) => track.file === settings.initialSongId)
+    ? siteMusicTracks.findIndex((track) => track.file === settings.initialSongId)
     : -1;
   if (customIndex >= 0) {
-    siteMusicQueue = [customIndex, ...shuffledTrackIndexes(customIndex).filter((index) => index !== customIndex)];
+    siteMusicQueue = [customIndex, ...shuffledTrackIndexes(customIndex, siteMusicTracks).filter((index) => index !== customIndex)];
   } else {
-    siteMusicQueue = shuffledTrackIndexes();
+    siteMusicQueue = shuffledTrackIndexes(-1, siteMusicTracks);
   }
   const preparedIndex = siteMusicQueue.shift();
-  if (Number.isInteger(preparedIndex)) prepareSiteMusicFromCountdown(preparedIndex);
+  if (Number.isInteger(preparedIndex)) prepareSiteMusicTrack(preparedIndex);
 };
 
 window.naviesApplyGeneralSettings = (settings = {}) => {
+  cachedSiteSettings = { ...cachedSiteSettings, ...settings };
   const legacyVolume = { low:22, medium:34, high:48 };
   const configuredVolume = Number.isFinite(Number(settings.initialVolume))
     ? Math.max(0, Math.min(100, Number(settings.initialVolume)))
@@ -1080,10 +1258,14 @@ window.naviesApplyGeneralSettings = (settings = {}) => {
   siteMusicVolume = configuredVolume / 100;
   countdownMusicVolume = siteMusicVolume * .7;
   if (siteMusicIndex >= 0) {
-    const startSilent = siteMusicAudio.paused && countdownTracks[siteMusicIndex].file === 'have-you-ever-seen-the-rain';
+    const startSilent = siteMusicAudio.paused && siteMusicTracks[siteMusicIndex].file === 'have-you-ever-seen-the-rain';
     setAudioLevel(siteMusicAudio, startSilent ? 0 : siteMusicVolume);
   }
   countdownExperienceEnabled = settings.countdownEnabled !== false;
+  if (!countdownHasPlayed && !countdownChangingTrack && !countdownStart?.disabled) {
+    configureCountdownPlaylist(settings);
+    if (document.documentElement.classList.contains('countdown-entry')) prepareCountdownTrack().catch(() => {});
+  }
   const fallbackLanguage = ['ca','es','en','fr','it'].includes(settings.fallbackLanguage) ? settings.fallbackLanguage : 'es';
   naviesFaviconMode = settings.faviconMode === 'static' ? 'static' : 'dynamic';
   try { localStorage.setItem('navies-site-settings', JSON.stringify(settings)); } catch (_) {}
@@ -1119,7 +1301,10 @@ window.naviesApplyGeneralSettings = (settings = {}) => {
 
 function siteMusicSource(index) {
   const prefix = window.__naviesForcedLanguage ? '../' : '';
-  return `${prefix}audios/the-navies/${countdownTracks[index].file}.mp3`;
+  const folder = siteMusicTracks === naviesdadSiteTracks ? 'naviesdad' : 'the-navies';
+  const file = siteMusicTracks[index].file;
+  const revision = file.startsWith('ambiente/') ? '?v=20261130-438' : '';
+  return `${prefix}audios/${folder}/${file}.mp3${revision}`;
 }
 
 function updateSiteMusicUI() {
@@ -1134,15 +1319,15 @@ function updateSiteMusicUI() {
   siteMusicMute.classList.toggle('is-muted', musicMuted);
   siteMusicMute.setAttribute('aria-label', musicMuted ? copy.musicUnmute : copy.musicMute);
   if (siteMusicIndex >= 0) {
-    const track = countdownTracks[siteMusicIndex];
-    siteMusicTrack.textContent = `${track.artist} — ${track.title}`;
+    const track = siteMusicTracks[siteMusicIndex];
+    siteMusicTrack.textContent = track.artist ? `${track.artist} — ${track.title}` : track.title;
     updateSiteMusicMarquee();
   }
 }
 
 function nextSiteMusicIndex() {
-  siteMusicQueue = siteMusicQueue.filter(index => countdownTracks[index] && index !== siteMusicIndex);
-  if (!siteMusicQueue.length) siteMusicQueue = shuffledTrackIndexes(siteMusicIndex);
+  siteMusicQueue = siteMusicQueue.filter(index => siteMusicTracks[index] && index !== siteMusicIndex);
+  if (!siteMusicQueue.length) siteMusicQueue = shuffledTrackIndexes(siteMusicIndex, siteMusicTracks);
   return siteMusicQueue.shift();
 }
 
@@ -1217,39 +1402,41 @@ window.naviesResumeSiteMusicAfterNavyAudio = function naviesResumeSiteMusicAfter
 };
 
 async function playSiteMusic(index, rememberCurrent = true) {
-  if (!countdownTracks[index]) return;
+  if (!siteMusicTracks[index]) return;
   if (siteMusicFadeFrame !== null) cancelAnimationFrame(siteMusicFadeFrame);
   ensureAudioGain(siteMusicAudio);
   resumeNaviesAudio();
   if (rememberCurrent && siteMusicIndex >= 0 && siteMusicIndex !== index) siteMusicHistory.push(siteMusicIndex);
   siteMusicIndex = index;
   siteMusicEndFadeStarted = false;
-  const fadeFromStart = countdownTracks[index].file === 'have-you-ever-seen-the-rain';
+  const fadeFromStart = siteMusicTracks[index].file === 'have-you-ever-seen-the-rain';
   setAudioLevel(siteMusicAudio, fadeFromStart ? 0 : siteMusicVolume);
   siteMusicProgress.value = '0';
   siteMusicProgress.style.setProperty('--music-progress', '0%');
   siteMusicAudio.src = siteMusicSource(index);
   siteMusicAudio.load();
+  const requestedSource = siteMusicAudio.src;
   updateSiteMusicUI();
   try {
     await siteMusicAudio.play();
+    if (siteMusicAudio.src !== requestedSource) return;
     if (fadeFromStart) fadeSiteMusicIn();
     showFooterQuickTrack();
   } catch (error) {}
   updateSiteMusicUI();
 }
 
-function prepareSiteMusicFromCountdown(index) {
-  if (index < 0 || index >= countdownTracks.length) return;
+function prepareSiteMusicTrack(index, resetMute = true) {
+  if (index < 0 || index >= siteMusicTracks.length) return;
   if (siteMusicFadeFrame !== null) cancelAnimationFrame(siteMusicFadeFrame);
   siteMusicAudio.pause();
   if (siteMusicIndex >= 0 && siteMusicIndex !== index && !siteMusicQueue.includes(siteMusicIndex)) siteMusicQueue.unshift(siteMusicIndex);
   siteMusicIndex = index;
   siteMusicEndFadeStarted = false;
   siteMusicQueue = siteMusicQueue.filter((trackIndex) => trackIndex !== index);
-  const fadeFromStart = countdownTracks[index].file === 'have-you-ever-seen-the-rain';
+  const fadeFromStart = siteMusicTracks[index].file === 'have-you-ever-seen-the-rain';
   setAudioLevel(siteMusicAudio, fadeFromStart ? 0 : siteMusicVolume);
-  setAudioMuted(siteMusicAudio, false);
+  if (resetMute) setAudioMuted(siteMusicAudio, false);
   siteMusicProgress.value = '0';
   siteMusicProgress.style.setProperty('--music-progress', '0%');
   siteMusicAudio.src = siteMusicSource(index);
@@ -1325,7 +1512,7 @@ function toggleSiteMusicPlayback() {
   resumeNaviesAudio();
   if (siteMusicAudio.paused) {
     const shouldFadeFromStart = siteMusicIndex >= 0
-      && countdownTracks[siteMusicIndex].file === 'have-you-ever-seen-the-rain'
+      && siteMusicTracks[siteMusicIndex].file === 'have-you-ever-seen-the-rain'
       && siteMusicAudio.currentTime < .35;
     if (shouldFadeFromStart) setAudioLevel(siteMusicAudio, 0);
     siteMusicAudio.play().then(() => {
@@ -1353,7 +1540,7 @@ siteMusicAudio.addEventListener('timeupdate', () => {
     siteMusicProgress.value = String(Math.round((siteMusicAudio.currentTime / siteMusicAudio.duration) * 1000));
     siteMusicProgress.style.setProperty('--music-progress', `${(siteMusicAudio.currentTime / siteMusicAudio.duration) * 100}%`);
   }
-  const track = countdownTracks[siteMusicIndex];
+  const track = siteMusicTracks[siteMusicIndex];
   const shouldFade = track.file === 'the-final-countdown' || track.file === 'have-you-ever-seen-the-rain';
   const remaining = siteMusicAudio.duration - siteMusicAudio.currentTime;
   if (shouldFade && Number.isFinite(remaining) && remaining <= 2.1 && remaining > 0 && !siteMusicEndFadeStarted) {
@@ -1371,6 +1558,24 @@ siteMusicAudio.addEventListener('ended', () => {
 function setSeason(season, persist = true) {
   const selected = seasonThemes[season] ? season : 'christmas';
   document.documentElement.dataset.season = selected;
+  const tracks = selected === 'christmas' ? naviesdadSiteTracks : countdownTracks;
+  if (siteMusicTracks !== tracks) {
+    const wasPlaying = !siteMusicAudio.paused && !siteMusicInterruptedByNavyAudio;
+    siteMusicTracks = tracks;
+    siteMusicIndex = -1;
+    siteMusicHistory = [];
+    siteMusicQueue = shuffledTrackIndexes(-1, tracks);
+    if (tracks === countdownTracks && cachedSiteSettings.initialPlayback === 'custom') {
+      const first = tracks.findIndex(track => track.file === cachedSiteSettings.initialSongId);
+      if (first >= 0) siteMusicQueue = [first, ...siteMusicQueue.filter(index => index !== first)];
+    }
+    const next = siteMusicQueue.shift();
+    clearTimeout(footerQuickTrackTimer);
+    footerQuickTrack.classList.remove('is-visible');
+    footerQuickPlayer.classList.remove('track-visible');
+    if (wasPlaying) playSiteMusic(next, false);
+    else prepareSiteMusicTrack(next, false);
+  }
   document.documentElement.style.setProperty('--accent', seasonThemes[selected].color);
   const faviconAccent = naviesFaviconMode === 'static' ? '#d7f27d' : seasonThemes[selected].color;
   const musyncIcon = document.documentElement.dataset.route === 'musync';
@@ -1664,7 +1869,6 @@ const contactEmails = {
   fr: 'contact@thenavies.com',
   it: 'contatto@thenavies.com'
 };
-let currentLanguage = 'es';
 function closeLanguageMenu() {
   languageTrigger.setAttribute('aria-expanded', 'false');
   languageMenu.hidden = true;
@@ -1700,6 +1904,14 @@ function syncCalendar(language) {
     time.innerHTML = `<strong>${String(day).padStart(2, '0')}</strong><span>${monthLabel}</span>`;
   });
 }
+function renderCountdownWelcomeText() {
+  const text = countdownLanding?.querySelector('[data-i18n="countdownWelcomeCopy"]');
+  if (!text) return;
+  const translated = currentLanguage === 'es' ? '' : window.naviesHomeTranslations?.[currentLanguage]?.texts?.countdownWelcome;
+  text.textContent = translated || window.naviesCountdownWelcomeText
+    || (translations[currentLanguage] || translations.es).countdownWelcomeCopy;
+}
+
 function setLanguage(language, persist = false) {
   const copy = translations[language] || translations.es;
   currentLanguage = language;
@@ -1724,6 +1936,8 @@ function setLanguage(language, persist = false) {
   }
   if (document.documentElement.dataset.route === 'espacio-navy') document.title = localizedSpaceTitle;
   setCountdownVolumeLabel();
+  if (countdownEvent) applyCountdownEvent(countdownEvent, countdownEventTranslations);
+  renderCountdownWelcomeText();
   updateSiteMusicUI();
   syncCalendar(language);
   if (document.querySelector('#account-dialog')) updateAccountUI();
@@ -1871,7 +2085,7 @@ if (contactForm) contactForm.addEventListener('submit', (event) => {
 });
 
 const mobileReveal = window.matchMedia('(max-width: 900px)').matches;
-revealObserver = new IntersectionObserver((entries) => {
+revealObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     if (entry.isIntersecting) {
       entry.target.classList.add('visible');
@@ -1881,14 +2095,17 @@ revealObserver = new IntersectionObserver((entries) => {
 }, {
   threshold: mobileReveal ? 0.04 : 0.12,
   rootMargin: mobileReveal ? '0px 0px -3% 0px' : '0px'
-});
+}) : null;
 
-document.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
+document.querySelectorAll('.reveal').forEach((element) => {
+  if (revealObserver) revealObserver.observe(element);
+  else element.classList.add('visible');
+});
 const liveHome = document.getElementById('live-home');
 if (liveHome) {
   const observeLiveSections = () => {
     liveHome.querySelectorAll('.reveal:not(.visible)').forEach((element) => {
-      if (element.classList.contains('live-feature')) element.classList.add('visible');
+      if (!revealObserver || element.classList.contains('live-feature')) element.classList.add('visible');
       else revealObserver.observe(element);
     });
   };
@@ -2170,18 +2387,37 @@ function animateMemberView() {
   memberView.classList.add('member-entering');
 }
 
+const navyLoginMessages = {
+  es:['Usuario o contraseña incorrectos.', 'Demasiados intentos. Espera un momento antes de volver a probar.', 'No se ha podido conectar con Cuenta Navy. Inténtalo de nuevo.'],
+  ca:['Usuari o contrasenya incorrectes.', 'Massa intents. Espera un moment abans de tornar-ho a provar.', 'No s’ha pogut connectar amb el compte Navy. Torna-ho a provar.'],
+  en:['Incorrect username or password.', 'Too many attempts. Wait a moment and try again.', 'Could not connect to your Navy account. Try again.'],
+  fr:['Identifiant ou mot de passe incorrect.', 'Trop de tentatives. Attendez un instant et réessayez.', 'Connexion au compte Navy impossible. Réessayez.'],
+  it:['Nome utente o password non corretti.', 'Troppi tentativi. Attendi un momento e riprova.', 'Impossibile connettersi al conto Navy. Riprova.']
+};
+let navyLoginError = 2;
+window.naviesLoginError = () => (navyLoginMessages[currentLanguage] || navyLoginMessages.es)[navyLoginError];
+
 window.naviesLogin = async (username, password, { openMemberPanel = false } = {}) => {
   const apiUrl = String(window.NAVIES_ADMIN_API_URL || '').replace(/\/$/, '');
+  navyLoginError = 2;
   let result;
   try {
-    const response = await fetch(`${apiUrl}/member-login`, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ username, password }) });
+    const response = await fetch(`${apiUrl}/member-login`, {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body:JSON.stringify({ username:String(username || '').trim(), password })
+    });
     result = await response.json().catch(() => ({}));
-    if (!response.ok || !result.member?.username) return false;
+    if (!response.ok) {
+      navyLoginError = result.error === 'invalid_credentials' ? 0 : response.status === 429 ? 1 : 2;
+      return false;
+    }
+    if (!result.member?.username || !result.token || !Number.isFinite(result.expiresAt)) return false;
+    localStorage.setItem('navies-member-auth', JSON.stringify(result));
+    localStorage.setItem('navies-member-session', result.member.username);
   } catch (_) { return false; }
   const member = result.member.username;
   navyMemberNames[member] = result.member.name || member;
-  localStorage.setItem('navies-member-auth', JSON.stringify({ token:result.token, expiresAt:result.expiresAt, member:result.member }));
-  localStorage.setItem('navies-member-session', member);
   touchNavyMemberActivity(true);
   updateAccountTriggers(member, true);
   window.dispatchEvent(new CustomEvent('navies-auth-change', { detail: { member } }));
@@ -2249,7 +2485,7 @@ accountDialog.querySelector('.account-login-form').addEventListener('submit', as
   const submittedForm = event.currentTarget;
   const data = new FormData(submittedForm);
   const success = await window.naviesLogin(data.get('username'), data.get('password'), { openMemberPanel:true });
-  accountDialog.querySelector('.account-error').textContent = success ? '' : 'Usuario o contraseña incorrectos.';
+  accountDialog.querySelector('.account-error').textContent = success ? '' : window.naviesLoginError();
   if (success) {
     const resetDelay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 20 : 300;
     setTimeout(() => submittedForm.reset(), resetDelay);

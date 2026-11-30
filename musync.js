@@ -97,10 +97,10 @@
     { file:"summer-sound-4/When The Saints Go Marching In", ext:'m4a', artist:'Tradicional', title:'When the Saints Go Marching In', album:'summer-sound-4', duration:86.484, disc:4, trackNo:18 },
     { file:'naviesdad/all-i-want-for-christmas-is-you', artist:'Mariah Carey', title:'All I Want for Christmas Is You', album:'naviesdad', duration:235.337, trackNo:1 },
     { file:'naviesdad/last-christmas', artist:'Wham!', title:'Last Christmas', album:'naviesdad', duration:254.537, trackNo:2 },
-    { file:'naviesdad/santa-claus-rudolph', artist:'Naviesdad', title:'Santa Claus & Rudolph Are Comin’ to Town', album:'naviesdad', duration:363.494, trackNo:3 },
-    { file:'naviesdad/medley-final', artist:'Naviesdad', title:'Medley Final', album:'naviesdad', duration:267.415, trackNo:5 },
+    { file:'naviesdad/santa-claus-rudolph', artist:'', title:'Santa Claus & Rudolph Are Comin’ to Town', album:'naviesdad', duration:363.494, trackNo:3 },
+    { file:'naviesdad/medley-final', artist:'', title:'Medley Final', album:'naviesdad', duration:267.415, trackNo:5 },
     { file:'naviesdad/all-i-want-for-christmas-is-you-reprise', artist:'Mariah Carey', title:'All I Want for Christmas Is You – Reprise', album:'naviesdad', duration:120.738, trackNo:6 },
-    { file:'naviesdad/have-you-ever-seen-the-snow', artist:'Creedence Clearwater Revival', basedOn:true, unavailable:true, title:'Have You Ever Seen the Snow?', album:'naviesdad', trackNo:4 }
+    { file:'naviesdad/have-you-ever-seen-the-snow', artist:'Creedence Clearwater Revival', basedOn:true, title:'Have You Ever Seen the Snow?', album:'naviesdad', duration:216.477, audioRevision:'20261130-429', trackNo:4 }
   ];
   const albums = [
     { id:'the-navies', title:'The Navies', artist:'The Navies', category:'sagrera', cover:'assets/images/musync-cover.png' },
@@ -140,6 +140,7 @@
       <aside class="musync-player-panel">
         <button class="musync-cover" type="button" aria-label="${copy.expand}"><img src="${rootPath}assets/images/musync-cover.png?v=20261129-381" alt="The Navies"></button>
         <div class="musync-current-copy"><h1><span data-ms-title>The Navies</span></h1><p data-ms-artist>Musync</p></div>
+        <p class="musync-concert-note" hidden></p><div class="musync-sections" data-ms-sections hidden></div>
         <div class="musync-timeline"><input data-ms-progress type="range" min="0" max="1000" value="0" aria-label="Progreso"><div><span data-ms-current>0:00</span><span data-ms-duration>0:00</span></div></div>
         <div class="musync-controls">
           <button data-ms-shuffle type="button" aria-label="${copy.shuffle}">⇄</button>
@@ -190,7 +191,7 @@
       <button class="musync-expanded-back" type="button" aria-label="${copy.back}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6H3M15 3v6h6M9 21v-6H3m12 6v-6h6"/></svg></button>
       <div class="musync-expanded-grid">
         <div class="musync-expanded-player">
-          <img src="${rootPath}assets/images/musync-cover.png?v=20261129-381" alt="The Navies"><div class="musync-full-title-row"><h2><span data-ms-full-title>The Navies</span></h2><div><button data-ms-full-favorite type="button" aria-label="${copy.addFavorite}">♡</button><button data-ms-full-list type="button" aria-label="${copy.addList}">＋</button></div></div><p data-ms-full-artist>Musync</p>
+          <img src="${rootPath}assets/images/musync-cover.png?v=20261129-381" alt="The Navies"><div class="musync-full-title-row"><h2><span data-ms-full-title>The Navies</span></h2><div><button data-ms-full-favorite type="button" aria-label="${copy.addFavorite}">♡</button><button data-ms-full-list type="button" aria-label="${copy.addList}">＋</button></div></div><p data-ms-full-artist>Musync</p><p class="musync-concert-note" hidden></p><div class="musync-sections" data-ms-sections hidden></div>
           <div class="musync-full-timeline"><input data-ms-full-progress type="range" min="0" max="1000" value="0" aria-label="Progreso"><div><span data-ms-full-current>0:00</span><span data-ms-full-duration>0:00</span></div></div>
           <div class="musync-full-controls">
             <button data-ms-full-shuffle type="button" aria-label="${copy.shuffle}">⇄</button>
@@ -205,9 +206,9 @@
       </div>
     </section>`;
   document.querySelector('#page-espacio-navy')?.after(page);
-  window.naviesRegisterPageView?.(page);
   const $ = (selector) => page.querySelector(selector);
   const audio = $('[data-ms-audio]');
+  const chapterPlayer = createNavyChapterPlayer(audio);
   const progress = $('[data-ms-progress]');
   const volume = $('[data-ms-volume]');
   const menu = $('[data-ms-menu]');
@@ -222,7 +223,20 @@
   const apiUrl = String(window.NAVIES_ADMIN_API_URL || '').replace(/\/$/, '');
   const memberAuth = () => { try { return JSON.parse(localStorage.getItem('navies-member-auth')) || null; } catch (_) { return null; } };
   const blankState = () => ({ favorites:[], favoriteAlbums:[], recent:[], queue:[], playlists:{}, volume:1, shuffle:false, repeat:'off', showChords:true, sort:'title', sortDirection:'asc', currentTrack:-1, currentTime:0 });
-  function loadState() { try { return { ...blankState(), ...(JSON.parse(localStorage.getItem(`the-navies-musync-${memberKey()}`)) || {}) }; } catch (_) { return blankState(); } }
+  function normalizeState(saved) {
+    const next = { ...blankState(), ...saved };
+    for (const key of ['favorites', 'favoriteAlbums', 'recent', 'queue']) {
+      if (!Array.isArray(next[key])) next[key] = [];
+    }
+    next.playlists = Object.fromEntries(Object.entries(next.playlists || {}).filter(([, songs]) => Array.isArray(songs)));
+    const level = Number(next.volume);
+    next.volume = Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : 1;
+    return next;
+  }
+  function loadState() {
+    try { return normalizeState(JSON.parse(localStorage.getItem(`the-navies-musync-${memberKey()}`))); }
+    catch (_) { return blankState(); }
+  }
   function loadUi() { try { return JSON.parse(localStorage.getItem(`the-navies-musync-ui-${memberKey()}`)) || {}; } catch (_) { return {}; } }
   let state = loadState();
   let uiState = loadUi();
@@ -248,7 +262,7 @@
   let trackVersion = uiState.trackVersion === 'navies' ? 'navies' : 'original';
   const effectiveFile = track => trackVersion === 'navies' && track?.naviesFile ? track.naviesFile : track?.file;
   const effectiveLyrics = track => trackVersion === 'navies' && track?.naviesLyrics ? track.naviesLyrics : track?.lyrics;
-  const source = (track) => `${rootPath}audios/${effectiveFile(track)}.${track.ext || 'mp3'}?v=20261112-310`;
+  const source = (track) => `${rootPath}audios/${effectiveFile(track)}.${track.ext || 'mp3'}?v=${track.audioRevision || '20261112-310'}`;
   const saveUi = () => localStorage.setItem(`the-navies-musync-ui-${memberKey()}`, JSON.stringify({ view, selectedAlbum, selectedPlaylist, albumReturnView, trackVersion }));
   function restoreUi() {
     uiState=loadUi();
@@ -262,6 +276,7 @@
     const index=Number(state.currentTrack);
     if(current>=0||!Number.isInteger(index)||!tracks[index])return;
     current=index;
+    chapterPlayer.cancel();
     audio.src=source(tracks[index]);
     const resumeAt=Math.max(0,Number(state.currentTime)||0);
     audio.addEventListener('loadedmetadata',()=>{if(resumeAt<audio.duration)audio.currentTime=resumeAt;syncPlayer();},{once:true});
@@ -293,11 +308,11 @@
       const response = await fetch(`${apiUrl}/musync`, { headers:{ Authorization:`Bearer ${auth.token}` }, cache:'no-store' });
       if (!response.ok) return;
       const result = await response.json();
-      if (!result.state) return;
+      if (!result.state || memberAuth()?.token !== auth.token) return;
       if (!result.exists) { save(); return; }
-      state = { ...blankState(), ...result.state, playlists:{ ...(result.state.playlists || {}) } };
+      state = normalizeState(result.state);
       localStorage.setItem(`the-navies-musync-${memberKey()}`, JSON.stringify(state));
-      volume.value=String(state.volume); audio.volume=Number(state.volume); $('[data-ms-full-volume]').value=volume.value; restoreSavedTrack(); render();
+      volume.value=String(state.volume); setAudioLevel(audio, Number(state.volume)); $('[data-ms-full-volume]').value=volume.value; restoreSavedTrack(); render();
     } catch (_) {}
   }
   const time = (seconds) => Number.isFinite(seconds) ? `${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}` : '0:00';
@@ -312,9 +327,16 @@
     if (view === 'album-detail') return tracks.map((_,index)=>index).filter(index=>tracks[index].album===selectedAlbum).sort((a,b)=>(tracks[a].trackNo??a)-(tracks[b].trackNo??b));
     return tracks.map((_,index) => index);
   }
+  const concertLyricsNote = ({
+    es:'Letra distinta a la del concierto.',
+    ca:'Lletra diferent de la del concert.',
+    en:'Lyrics differ from the live version.',
+    fr:'Paroles différentes en concert.',
+    it:'Testo diverso da quello del concerto.'
+  })[language];
   const basedOnLabel = ({ es:'Basada en', ca:'Basada en', en:'Based on', fr:'D’après', it:'Basata su' })[language];
   function artistCredit(track) {
-    return track?.artist ? (track.basedOn ? `<em>${basedOnLabel}</em> ` : '') + escape(track.artist) : 'Musync';
+    return track?.artist ? (track.basedOn ? `<em>${basedOnLabel}</em> ` : '') + escape(track.artist) : track ? '' : 'Musync';
   }
 
   function trackRow(index, position) {
@@ -346,7 +368,7 @@
     return `<article class="musync-track${index === current ? ' is-active' : ''}${albumDetail?' is-album-track':''}${songsTable?' is-song-table':''}${ordered?' is-orderable':''}" data-ms-track="${index}" data-ms-position="${position}" ${ordered?'draggable="true"':''}>
       <button class="musync-track-play" data-ms-play="${index}" type="button"><span>${albumDetail&&track.trackNo?String(track.trackNo).padStart(2,'0'):String(position+1).padStart(2,'0')}</span>${svg.play}</button>
       ${albumDetail?'':`<img class="musync-track-art" src="${rootPath}${coverFor(track)}?v=20261129-381" alt="">`}
-      <button class="musync-track-copy" data-ms-play="${index}" type="button"><strong>${escape(track.title)}</strong>${songsTable?`<small class="musync-table-artist">${artistCredit(track)}</small><small class="musync-table-album">${escape(albumFor(track).title)}</small>`:`<small>${artistCredit(track)}</small>`}</button>
+      <button class="musync-track-copy" data-ms-play="${index}" type="button"><strong>${escape(track.title)}</strong>${songsTable?`<small class="musync-table-artist">${artistCredit(track)}</small><small class="musync-table-album">${escape(albumFor(track).title)}</small>`:(track.artist?`<small>${artistCredit(track)}</small>`:'')}</button>
       ${orderControls}${favoriteButton}<button class="musync-track-more" data-ms-track-menu="${index}" type="button" aria-label="Más opciones"><i></i><i></i><i></i></button>
     </article>`;
   }
@@ -431,12 +453,29 @@
     $('[data-ms-artist]').innerHTML = artistCredit(track);
     $('[data-ms-full-title]').textContent = track?.title || copy.nothingPlaying;
     $('[data-ms-full-artist]').innerHTML = artistCredit(track);
+    $('[data-ms-artist]').hidden = $('[data-ms-full-artist]').hidden = Boolean(track && !track.artist);
     page.querySelectorAll('.musync-cover,.musync-expanded-player').forEach(element => element.classList.toggle('is-empty', !track));
     $('.musync-cover').disabled = !track;
     $('.musync-expand').disabled = !track;
     $('[data-ms-duration]').textContent = track ? time(Number.isFinite(audio.duration) ? audio.duration : track.duration) : '0:00';
     $('[data-ms-full-duration]').textContent = track ? time(Number.isFinite(audio.duration) ? audio.duration : track.duration) : '0:00';
     const playing = current >= 0 && !audio.paused;
+    const sections = navyAudioChapters[track?.file];
+    page.querySelectorAll('[data-ms-sections]').forEach(row => {
+      const song = sections ? track.file : '';
+      row.hidden = !sections;
+      if (row.dataset.song === song) return;
+      row.dataset.song = song;
+      row.innerHTML = sections?.map(([label, seconds]) =>
+        `<button type="button" data-ms-section-time="${seconds}">${escape(label)}</button>`
+      ).join('') || '';
+      row.scrollLeft = 0;
+    });
+    const showConcertNote = track?.file === 'naviesdad/have-you-ever-seen-the-snow';
+    page.querySelectorAll('.musync-concert-note').forEach(note => {
+      note.hidden = !showConcertNote;
+      note.textContent = showConcertNote ? concertLyricsNote : '';
+    });
     page.querySelectorAll('[data-ms-album-playing]').forEach(label=>{label.hidden=current<0||label.dataset.msAlbumPlaying!==track?.album;});
     const cover = track ? `${rootPath}${coverFor(track)}?v=20261129-381` : `${rootPath}assets/images/musync-cover.png?v=20261129-381`;
     const sideCover = $('.musync-cover img'); if(sideCover)sideCover.src=cover;
@@ -474,7 +513,7 @@
   async function play(index, restart = true, sequence = null) {
     if (!tracks[index] || tracks[index].unavailable) return;
     if(Array.isArray(sequence)&&sequence.length)playbackSequence=[...sequence];
-    if (current !== index) { current = index; state.currentTrack=index; state.currentTime=0; audio.src = source(tracks[index]); restart = true; await loadLyrics(); }
+    if (current !== index) { chapterPlayer.cancel(); current = index; state.currentTrack=index; state.currentTime=0; audio.src = source(tracks[index]); restart = true; await loadLyrics(); }
     if (restart) {
       audio.currentTime = 0;
       state.currentTime=0;
@@ -843,6 +882,7 @@
       const position=audio.currentTime;
       trackVersion=versionButton.dataset.msVersion;
       saveUi();
+      chapterPlayer.cancel();
       audio.src=source(tracks[current]);
       audio.addEventListener('loadedmetadata',async()=>{
         audio.currentTime=Math.min(position,Number.isFinite(audio.duration)?audio.duration:position);
@@ -863,6 +903,15 @@
       return;
     }
     if (event.target.closest('.musync-expanded-back')) { closeExpandedPlayer(); return; }
+    const section = event.target.closest('[data-ms-section-time]');
+    if (section) {
+      chapterPlayer.play(Number(section.dataset.msSectionTime), () => {
+        resetLyricsToPlayback(true);
+        updatePlaybackPosition();
+        persistPlaybackPosition();
+      });
+      return;
+    }
     const cue=event.target.closest('[data-ms-cue-target]');
     if(cue){
       const cueTime=lyricLines[Number(cue.dataset.msCueTarget)]?.time;
@@ -1007,11 +1056,11 @@
   $('[data-ms-repeat]').addEventListener('click',()=>{state.repeat=state.repeat==='off'?'list':state.repeat==='list'?'one':'off';save();syncPlayer();});
   volume.value=String(Number.isFinite(Number(state.volume))?state.volume:1);paintRange(volume,Number(volume.value));
   $('[data-ms-full-volume]').value=volume.value;paintRange($('[data-ms-full-volume]'),Number(volume.value));
-  function syncMuteVisual(){page.querySelectorAll('.musync-volume,.musync-full-volume').forEach(label=>label.classList.toggle('is-muted',audio.volume===0));}
-  function setVolume(value){audio.volume=Number(value);state.volume=audio.volume;volume.value=String(value);$('[data-ms-full-volume]').value=String(value);paintRange(volume,audio.volume);paintRange($('[data-ms-full-volume]'),audio.volume);syncMuteVisual();save();}
+  function syncMuteVisual(){page.querySelectorAll('.musync-volume,.musync-full-volume').forEach(label=>label.classList.toggle('is-muted',Number(state.volume)===0));}
+  function setVolume(value){chapterPlayer.cancel();state.volume=Number(value);setAudioLevel(audio,state.volume);volume.value=String(value);$('[data-ms-full-volume]').value=String(value);paintRange(volume,Number(state.volume));paintRange($('[data-ms-full-volume]'),Number(state.volume));syncMuteVisual();save();}
   let lastAudibleVolume=Number(state.volume)>0?Number(state.volume):1;
   function toggleMute(){
-    if(audio.volume>0){lastAudibleVolume=audio.volume;setVolume(0);}
+    if(state.volume>0){lastAudibleVolume=state.volume;setVolume(0);}
     else setVolume(lastAudibleVolume||1);
     syncMuteVisual();
   }
@@ -1040,6 +1089,7 @@
   $('[data-ms-resync]').addEventListener('click',()=>{lyricsDetached=false;lyricsHost.classList.remove('is-manual');$('[data-ms-resync]').hidden=true;syncLyrics(true);});
   function seekFrom(input){
     if(current<0)return;
+    chapterPlayer.cancel();
     const duration=Number.isFinite(audio.duration)?audio.duration:tracks[current].duration;
     if(!Number.isFinite(duration)||duration<=0)return;
     lyricsDetached=false;
@@ -1077,14 +1127,12 @@
   audio.addEventListener('timeupdate',updatePlaybackPosition);
   audio.addEventListener('loadedmetadata',()=>{syncPlayer();updatePlaybackPosition();});
   audio.addEventListener('play',()=>{window.naviesPauseSiteMusicForNavyAudio?.({ immediate:true });syncPlayer();startPlaybackClock();});
-  audio.addEventListener('pause',()=>{stopPlaybackClock();updatePlaybackPosition();if(current>=0){state.currentTrack=current;state.currentTime=audio.currentTime;save();}syncPlayer();});
+  audio.addEventListener('pause',()=>{chapterPlayer.cancel();stopPlaybackClock();updatePlaybackPosition();if(current>=0){state.currentTrack=current;state.currentTime=audio.currentTime;save();}syncPlayer();});
   audio.addEventListener('ended',()=>{stopPlaybackClock();next();});
   $('[data-ms-full-toggle]').addEventListener('click',togglePlaybackForView);
   $('[data-ms-full-prev]').addEventListener('click',previous);$('[data-ms-full-next]').addEventListener('click',next);
   $('[data-ms-full-shuffle]').addEventListener('click',()=>{state.shuffle=!state.shuffle;shufflePool=[];save();syncPlayer();});
   $('[data-ms-full-repeat]').addEventListener('click',()=>{state.repeat=state.repeat==='off'?'list':state.repeat==='list'?'one':'off';save();syncPlayer();});
-  const launch=document.querySelector('.musyc-launch');
-  launch?.addEventListener('click',()=>window.naviesOpenRoute?.('musync'));
   window.naviesIsMusyncPlaying=()=>!audio.paused&&current>=0;
   window.naviesStopMusyncForSiteMusic=()=>{
     if(audio.paused||current<0)return false;
@@ -1102,23 +1150,22 @@
     viewportResetTimer=setTimeout(()=>{viewportMeta.content=defaultViewport;},180);
   }
   function syncAccess(){
-    state=loadState();restoreUi();volume.value=String(Number.isFinite(Number(state.volume))?state.volume:1);audio.volume=Number(volume.value);$('[data-ms-full-volume]').value=volume.value;paintRange(volume,audio.volume);paintRange($('[data-ms-full-volume]'),audio.volume);
+    state=loadState();restoreUi();volume.value=String(Number.isFinite(Number(state.volume))?state.volume:1);setAudioLevel(audio, Number(volume.value));$('[data-ms-full-volume]').value=volume.value;paintRange(volume,Number(state.volume));paintRange($('[data-ms-full-volume]'),Number(state.volume));
     const loggedIn=Boolean(window.naviesCurrentMember?.());
     if(!loggedIn){if(!audio.paused)audio.pause();audio.currentTime=0;current=-1;}
     if(loggedIn)restoreSavedTrack();
-    launch.hidden=!loggedIn;$('[data-ms-app]').hidden=!loggedIn;$('.musync-login-gate').hidden=loggedIn;render();
+    $('[data-ms-app]').hidden=!loggedIn;$('.musync-login-gate').hidden=loggedIn;render();
     if (loggedIn) loadRemoteState();
-    if(location.hash==='#musync') requestAnimationFrame(()=>window.naviesOpenRoute?.('musync',false));
   }
   $('.musync-login-gate form').addEventListener('submit',async event=>{
     event.preventDefault();
     const form=event.currentTarget,error=form.querySelector('[data-ms-login-error]'),button=form.querySelector('button');
     error.textContent='';button.disabled=true;
     try{
-      const response=await fetch(`${apiUrl}/member-login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:form.username.value,password:form.password.value})});
-      const result=await response.json();if(!response.ok)throw new Error();
-      localStorage.setItem('navies-member-auth',JSON.stringify(result));localStorage.setItem('navies-member-session',result.member.username);localStorage.setItem('navies-member-last-activity',String(Date.now()));form.reset();window.dispatchEvent(new CustomEvent('navies-auth-change',{detail:{member:result.member.username}}));
-    }catch(_){error.textContent=copy.loginError;}finally{button.disabled=false;}
+      const data = new FormData(form);
+      if (await window.naviesLogin(data.get('username'), data.get('password'))) form.reset();
+      else error.textContent = window.naviesLoginError();
+    } finally { button.disabled=false; }
   });
   window.addEventListener('navies-auth-change',syncAccess);
   window.addEventListener('navies-route-change',event=>{
@@ -1132,6 +1179,6 @@
   window.addEventListener('pagehide',persistAndPause);
   window.addEventListener('beforeunload',persistAndPause);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persistPlaybackPosition(true);});
-  if(location.hash==='#musync')resetMobileMusyncViewport();
-  render();syncAccess();
+  syncAccess();
+  window.naviesRegisterPageView?.(page);
 })();

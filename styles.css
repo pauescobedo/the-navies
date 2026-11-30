@@ -68,7 +68,7 @@ html.countdown-exiting .countdown-landing { z-index:70; opacity:0; transform:sca
 html.countdown-entry.countdown-entering .countdown-landing { opacity:0; transform:scale(1.025); filter:blur(8px); }
 html.countdown-entry .site-header { z-index:20; background:transparent!important; border:0!important; box-shadow:none!important; backdrop-filter:none!important; transform:none!important; }
 html.countdown-entry .site-header { height:auto; padding:25px; }
-html.countdown-entry .site-header .brand-center, html.countdown-entry .site-header nav, html.countdown-entry .site-header .menu-toggle, html.countdown-entry .site-header .account-trigger { display:none!important; }
+html.countdown-entry .site-header .brand-center, html.countdown-entry .site-header nav, html.countdown-entry .site-header .menu-toggle, html.countdown-entry .site-header .account-trigger, html.countdown-entry .site-header .content-editor-trigger { display:none!important; }
 html.countdown-entry .site-header .header-left { grid-column:1/-1; justify-self:end; }
 html.countdown-entry main, html.countdown-entry .page-view, html.countdown-entry footer { visibility:hidden; }
 .countdown-welcome-panel { position:absolute; z-index:3; inset:50% auto auto 50%; width:min(560px,calc(100% - 32px)); display:grid; justify-items:center; text-align:center; transform:translate(-50%,-50%); transition:opacity .75s ease,transform .75s cubic-bezier(.16,1,.3,1),visibility .75s; }
@@ -672,6 +672,12 @@ body.admin-mode .account-avatar { box-shadow:0 0 0 3px color-mix(in srgb,var(--a
   --accent-contrast:#202638;
   --player-accent:#ef8799;
   --player-contrast:#202638;
+}
+:root[data-season="christmas"] :is(body.route-media, body.route-musync) :is(.account-avatar, .account-member-icon, .account-guest),
+:root[data-season="christmas"] :is(body.route-media, body.route-musync) .account-trigger:hover .account-guest {
+  color:var(--ink-deep);
+  background:#ef8799;
+  border-color:#ef8799;
 }
 :root[data-season="christmas"] :is(body.route-media, body.route-musync) :is(.site-header, .live-home, .musync-app) {
   --accent-text:#f495a5;

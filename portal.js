@@ -144,7 +144,8 @@ const naviesdadMaterials = [
 ];
 naviesdadSongs.forEach(({ id }) => {
   scoreLibrary[id] = naviesdadMaterials.filter(([key]) =>
-    key !== 'keyboard' || id !== 'naviesdad/santa-claus-rudolph'
+    !(key === 'keyboard' && id === 'naviesdad/santa-claus-rudolph') &&
+    !(key === 'lyrics' && id === 'naviesdad/all-i-want-for-christmas-is-you-reprise')
   );
 });
 const auxiliarySongIds = new Set(Object.keys(scoreLibrary).filter((id) => id.includes('/')));
@@ -447,6 +448,35 @@ function concertName(concert) {
   return defaults && concert.name === defaults.es ? (defaults[language] || defaults.es) : concert.name;
 }
 
+const countdownEditorCopy = ({
+  es:['Música de la cuenta atrás','Aleatoria · The Navies','Aleatoria · Naviesdad','Concierto de la cuenta atrás','Nombre','Fecha','Hora','Lugar','Descripción de bienvenida'],
+  ca:['Música del compte enrere','Aleatòria · The Navies','Aleatòria · Naviesdad','Concert del compte enrere','Nom','Data','Hora','Lloc','Descripció de benvinguda'],
+  en:['Countdown music','Shuffle · The Navies','Shuffle · Naviesdad','Countdown concert','Name','Date','Time','Venue','Welcome description'],
+  fr:['Musique du compte à rebours','Aléatoire · The Navies','Aléatoire · Naviesdad','Concert du compte à rebours','Nom','Date','Heure','Lieu','Texte de bienvenue'],
+  it:['Musica del conto alla rovescia','Casuale · The Navies','Casuale · Naviesdad','Concerto del conto alla rovescia','Nome','Data','Ora','Luogo','Descrizione di benvenuto']
+})[portalLanguage];
+
+const secondConcertTimeLabel = ({
+  es:'Segunda hora (opcional)', ca:'Segona hora (opcional)', en:'Second time (optional)',
+  fr:'Deuxième horaire (facultatif)', it:'Secondo orario (facoltativo)'
+})[portalLanguage];
+const concertHours = concert => [concert.time, concert.secondTime].filter(Boolean).map(time => `${time}h`).join(' / ');
+
+function countdownEventFromHome(home) {
+  const featured = home.concerts?.find(concert => concert.day && concert.time);
+  if (home.settings?.countdownEvent) return home.settings.countdownEvent;
+  return featured ? {
+    name:featured.name,
+    date:`${featured.year}-${featured.month}-${featured.day.padStart(2, '0')}`,
+    time:featured.time, secondTime:featured.secondTime || '', location:featured.location
+  } : null;
+}
+
+function readCountdownEventFields() {
+  const read = name => contentEditor.querySelector(`[name="countdown${name}"]`).value.trim();
+  return { name:read('Name'), date:read('Date'), time:read('Time'), secondTime:read('SecondTime'), location:read('Venue') };
+}
+
 function renderHomeContent(home) {
   if (!home) return;
   try { localStorage.setItem('navies-site-settings', JSON.stringify(home.settings || {})); } catch (_) {}
@@ -455,6 +485,17 @@ function renderHomeContent(home) {
   window.naviesApplyGeneralSettings?.(home.settings);
   const language = (document.documentElement.lang || 'es').slice(0, 2);
   window.naviesHomeTranslations = home.translations || {};
+  window.naviesCountdownWelcomeText = home.texts?.countdownWelcome || '';
+  renderCountdownWelcomeText();
+  const countdownEvent = countdownEventFromHome(home);
+  if (countdownEvent) {
+    const featured = home.concerts?.find(concert => concert.day && concert.time);
+    const translated = home.settings?.countdownEvent ? home.translations
+      : Object.fromEntries(Object.entries(home.translations || {}).map(([code, value]) => [code, { texts:{
+        countdownTitle:value.concerts?.[featured?.id], countdownVenue:value.locations?.[featured?.id]
+      } }]));
+    applyCountdownEvent(countdownEvent, translated);
+  }
   const localised = language === 'es' ? null : home.translations?.[language];
   {
     const localTexts = localised?.texts || home.texts;
@@ -513,7 +554,7 @@ function renderHomeContent(home) {
     featuredShow.querySelector('.date-block strong').textContent = featured.day || '—';
     featuredShow.querySelector('.date-block span').innerHTML = `${monthLabel(featured.month, language)}<br>${featured.year}`;
     featuredShow.querySelector('.show-info h3').textContent = concertName(featured);
-    const meta = [featured.time ? `${featured.time}h` : '', localised?.locations?.[featured.id] || (language === 'ca' ? featured.location.replace(/Plaza /g, 'Plaça ') : featured.location)].filter(Boolean).join(' · ');
+    const meta = [concertHours(featured), localised?.locations?.[featured.id] || (language === 'ca' ? featured.location.replace(/Plaza /g, 'Plaça ') : featured.location)].filter(Boolean).join(' · ');
     featuredShow.querySelector('.show-info p').textContent = meta;
   }
   const list = document.querySelector('.show-list');
@@ -536,7 +577,7 @@ function renderHomeContent(home) {
       const title = document.createElement('h3');
       title.textContent = concertName(concert);
       details.append(title);
-      const meta = [concert.time ? `${concert.time}h` : '', localised?.locations?.[concert.id] || (language === 'ca' ? concert.location.replace(/Plaza /g, 'Plaça ') : concert.location)].filter(Boolean).join(' · ');
+      const meta = [concertHours(concert), localised?.locations?.[concert.id] || (language === 'ca' ? concert.location.replace(/Plaza /g, 'Plaça ') : concert.location)].filter(Boolean).join(' · ');
       if (meta) { const paragraph = document.createElement('p'); paragraph.textContent = meta; details.append(paragraph); }
       const status = document.createElement('span');
       status.textContent = ({ ca:'Pròximament', en:'Coming soon', fr:'Prochainement', it:'Prossimamente' })[language] || 'Próximamente';
@@ -691,7 +732,8 @@ function decorateScoreSongs() {
     });
     if (!Object.hasOwn(scoreLibrary, song) || song.startsWith('conjunt-de-cordes/')) return;
     const audioId = song.includes('/') ? song : `the-navies/${song}`;
-    const audioSource = `${audioRoot}/${audioId}.mp3`;
+    const audioRevision = audioId === 'naviesdad/have-you-ever-seen-the-snow' ? '?v=20261130-429' : '';
+    const audioSource = `${audioRoot}/${audioId}.mp3${audioRevision}`;
     const divider = document.createElement('span');
     divider.className = 'audio-divider';
     divider.setAttribute('aria-hidden', 'true');
@@ -782,10 +824,6 @@ const practicePitchWarning = ({
   fr:'Il s’agit de la version originale, qui n’est pas dans la tonalité utilisée au concert. Pour répéter dans la bonne tonalité, ouvre Musync et sélectionne la version de répétition.',
   it:'Questa è la versione originale e non è nella tonalità che verrà usata al concerto. Per provare nella tonalità corretta, apri Musync e seleziona la versione di prova.'
 })[portalLanguage] || 'Esta es la versión original y no está en el tono con el que se tocará en el concierto. Para ensayar en el tono correcto, abre Musync y selecciona la versión de práctica.';
-const navyAudioChapters = {
-  'naviesdad/santa-claus-rudolph':[['Mariah', 0], ['Rudolph', 116], ['Bruce', 190]],
-  'naviesdad/medley-final':[['Jingle Bells', 0], ['Jingle Bell Rock', 104], ['Feliz Navidad', 170]]
-};
 const navyAudioNotes = ({
   es:{ transitions:'Las transiciones entre secciones de este audio serán diferentes en el concierto.', lyrics:'La letra de este audio es distinta de la que cantaremos en el concierto.', chapters:'Secciones de la canción' },
   ca:{ transitions:'Les transicions entre seccions d’aquest àudio seran diferents al concert.', lyrics:'La lletra d’aquest àudio és diferent de la que cantarem al concert.', chapters:'Seccions de la cançó' },
@@ -802,69 +840,7 @@ audioChapterHeading.id = 'navy-audio-chapter-heading';
 audioChapterHeading.textContent = navyAudioNotes.chapters;
 audioChapterBar.hidden = true;
 audioPlayer.after(audioChapterBar);
-let navyChapterJump = null;
-
-function cancelNavyChapterFade() {
-  if (!navyChapterJump) return;
-  const jump = navyChapterJump;
-  navyChapterJump = null;
-  jump.controller.abort();
-  clearTimeout(jump.timeout);
-  cancelAnimationFrame(jump.frame);
-  if (jump.level !== null) setAudioLevel(audioPlayer, jump.level);
-}
-
-function playNavyAudioChapter(seconds) {
-  cancelNavyChapterFade();
-  const jump = { controller:new AbortController(), level:null, frame:null, timeout:null };
-  const options = { signal:jump.controller.signal };
-  navyChapterJump = jump;
-  if (seconds > 0 && typeof setAudioLevel === 'function') {
-    jump.level = getAudioLevel(audioPlayer);
-    ensureAudioGain(audioPlayer);
-    resumeNaviesAudio();
-    setAudioLevel(audioPlayer, 0);
-  }
-
-  let applied = false;
-  const startFade = () => {
-    if (!applied || audioPlayer.seeking || audioPlayer.paused || audioPlayer.readyState < 2) return;
-    if (jump.frame !== null) return;
-    if (jump.level === null) {
-      cancelNavyChapterFade();
-      return;
-    }
-    clearTimeout(jump.timeout);
-    const startedAt = performance.now();
-    const tick = (now) => {
-      const progress = Math.min(1, (now - startedAt) / 1000);
-      setAudioLevel(audioPlayer, jump.level * progress);
-      if (progress < 1) jump.frame = requestAnimationFrame(tick);
-      else cancelNavyChapterFade();
-    };
-    jump.frame = requestAnimationFrame(tick);
-  };
-
-  const applySeek = () => {
-    const target = Number.isFinite(audioPlayer.duration) ? Math.min(seconds, audioPlayer.duration) : seconds;
-    audioPlayer.currentTime = target;
-    applied = true;
-    startFade();
-  };
-
-  for (const event of ['seeked', 'playing', 'timeupdate']) {
-    audioPlayer.addEventListener(event, startFade, options);
-  }
-  jump.timeout = setTimeout(() => {
-    if (navyChapterJump === jump) cancelNavyChapterFade();
-  }, 8000);
-  if (audioPlayer.readyState >= 1) applySeek();
-  else audioPlayer.addEventListener('loadedmetadata', applySeek, { ...options, once:true });
-
-  audioPlayer.play().catch(() => {
-    if (navyChapterJump === jump) cancelNavyChapterFade();
-  });
-}
+const { play:playNavyAudioChapter, cancel:cancelNavyChapterFade } = createNavyChapterPlayer(audioPlayer);
 
 function renderNavyAudioChapters(chapters = []) {
   audioChapterBar.hidden = !chapters.length;
@@ -1810,7 +1786,11 @@ function concertEditorRow(concert = {}) {
   const soonControl = document.createElement('i');
   soonControl.setAttribute('aria-hidden', 'true');
   soonField.append(soonInput, soonControl);
-  row.append(field(editorText.name, 'name', concert.name, 'text', { maxlength:'160', required:'' }), field(editorText.day, 'day', concert.day, 'number', { min:'1', max:'31', inputmode:'numeric' }), monthLabelElement, field(editorText.year, 'year', concert.year || String(new Date().getFullYear()), 'number', { min:'2026', max:'2100', required:'' }), field(editorText.time, 'time', concert.time, 'time'), field(editorText.place, 'location', concert.location, 'text', { maxlength:'160' }), soonField, rowActions('concert'));
+  const hours = document.createElement('div');
+  hours.className = 'editor-concert-hours';
+  hours.append(field(editorText.time, 'time', concert.time, 'time'),
+    field(secondConcertTimeLabel, 'secondTime', concert.secondTime, 'time'));
+  row.append(field(editorText.name, 'name', concert.name, 'text', { maxlength:'160', required:'' }), field(editorText.day, 'day', concert.day, 'number', { min:'1', max:'31', inputmode:'numeric' }), monthLabelElement, field(editorText.year, 'year', concert.year || String(new Date().getFullYear()), 'number', { min:'2026', max:'2100', required:'' }), hours, field(editorText.place, 'location', concert.location, 'text', { maxlength:'160' }), soonField, rowActions('concert'));
   return row;
 }
 
@@ -1834,6 +1814,10 @@ function editableConcert(concert) {
 function translationSourceFromEditor() {
   const textRoot = contentEditor.querySelector('[data-editor-home-texts]');
   const texts = Object.fromEntries(['heroIntro','soundBody','bandBody'].map((key) => [key, textRoot.querySelector(`[name="${key}"]`)?.value.trim() || '']));
+  const countdown = readCountdownEventFields();
+  texts.countdownTitle = countdown.name;
+  texts.countdownVenue = countdown.location;
+  texts.countdownWelcome = contentEditor.querySelector('[name="countdownWelcome"]').value.trim();
   const concerts = Object.fromEntries([...contentEditor.querySelectorAll('.editor-concert-row')].map((row) => [row.dataset.id || slugify(row.querySelector('[name="name"]').value), row.querySelector('[name="name"]').value.trim()]));
   const locations = Object.fromEntries([...contentEditor.querySelectorAll('.editor-concert-row')].map((row) => [row.dataset.id || slugify(row.querySelector('[name="name"]').value), row.querySelector('[name="location"]').value.trim()]));
   const members = Object.fromEntries([...contentEditor.querySelectorAll('.editor-member-row')].map((row) => [row.dataset.id, {
@@ -1875,11 +1859,31 @@ function renderTranslationEditor() {
   }
   const textControls = [];
   const textLabels = { heroIntro:editorText.presentation, soundBody:editorText.sound, bandBody:editorText.band };
-  Object.entries(translation.texts || {}).forEach(([key, value]) => {
-    const control = textAreaField(textLabels[key] || key, `translation-${editorTranslationLanguage}-texts-${key}`, value);
-    control.querySelector('textarea').addEventListener('input', (event) => { editorTranslations[editorTranslationLanguage].texts[key] = event.target.value; refreshEditorDirty(); });
-    textControls.push(control);
+  translation.texts ||= {};
+  const bindText = (control, key) => {
+    const input = control.querySelector('input,textarea');
+    input.required = false;
+    input.addEventListener('input', () => {
+      translation.texts[key] = input.value;
+      refreshEditorDirty();
+    });
+    return control;
+  };
+  Object.entries(translation.texts).forEach(([key, value]) => {
+    if (['countdownTitle','countdownVenue','countdownWelcome'].includes(key)) return;
+    textControls.push(bindText(textAreaField(textLabels[key] || key, `translation-${editorTranslationLanguage}-texts-${key}`, value), key));
   });
+  const countdownCard = document.createElement('div');
+  countdownCard.className = 'editor-translation-member editor-countdown-translations';
+  const countdownTitle = document.createElement('h5');
+  countdownTitle.textContent = countdownEditorCopy[3];
+  countdownCard.append(countdownTitle,
+    bindText(field(countdownEditorCopy[4], 'translation-countdown-title', translation.texts.countdownTitle || '', 'text', { maxlength:'160' }), 'countdownTitle'),
+    bindText(field(countdownEditorCopy[7], 'translation-countdown-venue', translation.texts.countdownVenue || '', 'text', { maxlength:'160' }), 'countdownVenue'));
+  const welcomeTranslation = bindText(textAreaField(countdownEditorCopy[8], 'translation-countdown-welcome', translation.texts.countdownWelcome || '', 400), 'countdownWelcome');
+  welcomeTranslation.className = 'editor-countdown-welcome';
+  countdownCard.append(welcomeTranslation);
+  textControls.push(countdownCard);
   const concertControls = [];
   const activeConcerts = translationSourceFromEditor();
   translation.concerts ||= {};
@@ -1906,6 +1910,7 @@ function renderTranslationEditor() {
     card.append(title);
     [['instrument',editorText.instrument,160],['summary',editorText.short,300],['bio',editorText.long,800]].forEach(([key, label, maximum]) => {
       const control = key === 'instrument' ? field(label, `translation-${editorTranslationLanguage}-${id}-${key}`, member[key] || '', 'text', { maxlength:String(maximum) }) : textAreaField(label, `translation-${editorTranslationLanguage}-${id}-${key}`, member[key] || '', maximum);
+      control.querySelector('input,textarea').required = false;
       control.querySelector('input,textarea').addEventListener('input', (event) => { editorTranslations[editorTranslationLanguage].members[id][key] = event.target.value; refreshEditorDirty(); });
       card.append(control);
     });
@@ -2030,40 +2035,46 @@ function populateEditor() {
   seasonField.append(seasonSelect);
   const playbackField = document.createElement('div');
   playbackField.className = 'editor-setting-card editor-playback-setting';
-  playbackField.innerHTML = `<span>${editorText.initialPlayback}</span>`;
+  playbackField.innerHTML = `<span id="editor-countdown-music">${countdownEditorCopy[0]}</span>`;
   const playbackControl = document.createElement('div');
-  playbackControl.className = 'editor-segmented';
-  const currentPlayback = navyContent.home.settings?.initialPlayback || 'random';
-  [['random',editorText.randomPlayback],['custom',editorText.customPlayback]].forEach(([value, label]) => {
+  playbackControl.className = 'editor-segmented editor-countdown-modes';
+  playbackControl.setAttribute('role', 'group');
+  playbackControl.setAttribute('aria-labelledby', 'editor-countdown-music');
+  const currentPlayback = navyContent.home.settings?.countdownPlayback || 'random-navies';
+  [
+    ['random-navies',countdownEditorCopy[1]],
+    ['random-naviesdad',countdownEditorCopy[2]],
+    ['custom',editorText.customPlayback]
+  ].forEach(([value, label]) => {
     const optionLabel = document.createElement('label');
     const input = document.createElement('input');
     input.type = 'radio';
-    input.name = 'initialPlayback';
+    input.name = 'countdownPlayback';
     input.value = value;
     input.checked = currentPlayback === value;
-    const text = document.createElement('span');
-    text.textContent = label;
-    optionLabel.append(input, text);
+    const caption = document.createElement('span');
+    caption.textContent = label;
+    optionLabel.append(input, caption);
     playbackControl.append(optionLabel);
   });
-  playbackField.append(playbackControl);
-  const initialSongField = document.createElement('div');
+  const initialSongField = document.createElement('label');
   initialSongField.className = 'editor-nested-setting';
   initialSongField.innerHTML = `<span>${editorText.initialSong}</span>`;
   const initialSongSelect = document.createElement('select');
-  initialSongSelect.name = 'initialSongId';
-  const playableSongs = [
-    ['shake-it-off','Taylor Swift — Shake It Off'],
-    ['baby-one-more-time','Britney Spears — …Baby One More Time'],
-    ['sweet-caroline','Neil Diamond — Sweet Caroline'],
-    ['dont-look-back-in-anger',"Oasis — Don't Look Back in Anger"],
-    ['the-final-countdown','Europe — The Final Countdown'],
-    ['have-you-ever-seen-the-rain','Creedence Clearwater Revival — Have You Ever Seen the Rain?']
-  ];
-  playableSongs.forEach(([value, label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; option.selected = navyContent.home.settings?.initialSongId === value; initialSongSelect.append(option); });
+  initialSongSelect.name = 'countdownSongId';
+  for (const {file, title, artist} of countdownSongOptions) {
+    const option = document.createElement('option');
+    option.value = file;
+    option.textContent = artist ? `${artist} — ${title}` : title;
+    option.selected = navyContent.home.settings?.countdownSongId === file;
+    initialSongSelect.append(option);
+  }
+  playbackField.append(playbackControl, initialSongField);
   initialSongField.append(initialSongSelect);
-  playbackField.append(initialSongField);
-  const syncInitialSong = () => { initialSongField.hidden = !playbackControl.querySelector('[value="custom"]').checked; initialSongSelect.disabled = initialSongField.hidden; };
+  const syncInitialSong = () => {
+    initialSongField.hidden = !playbackControl.querySelector('[value="custom"]').checked;
+    initialSongSelect.disabled = initialSongField.hidden;
+  };
   playbackControl.addEventListener('change', syncInitialSong);
   syncInitialSong();
   const makeSettingsSelect = (name, title, options, current) => {
@@ -2171,10 +2182,29 @@ function populateEditor() {
   const languageNames = { ca:'Català', es:'Castellano', en:'English', fr:'Français', it:'Italiano' };
   const fallbackField = makeSettingsSelect('fallbackLanguage', editorText.fallbackLanguage, ['ca','es','en','fr','it'].map((code) => [code,languageNames[code]]), navyContent.home.settings?.fallbackLanguage || 'es');
   const faviconField = makeSettingsSelect('faviconMode', editorText.faviconMode, [['dynamic',editorText.dynamicFavicon],['static',editorText.staticFavicon]], navyContent.home.settings?.faviconMode || 'dynamic');
-  const syncLandingOptions = () => { playbackField.hidden = !countdownInput.checked; volumeField.hidden = !countdownInput.checked; };
+  const countdownDetails = document.createElement('div');
+  countdownDetails.className = 'editor-setting-card editor-countdown-details';
+  const countdownHeading = document.createElement('span');
+  countdownHeading.textContent = countdownEditorCopy[3];
+  const event = countdownEventFromHome(navyContent.home) || {};
+  countdownDetails.append(countdownHeading,
+    field(countdownEditorCopy[4], 'countdownName', event.name, 'text', { maxlength:'160' }),
+    field(countdownEditorCopy[5], 'countdownDate', event.date, 'date'),
+    field(countdownEditorCopy[6], 'countdownTime', event.time, 'time'),
+    field(secondConcertTimeLabel, 'countdownSecondTime', event.secondTime, 'time'),
+    field(countdownEditorCopy[7], 'countdownVenue', event.location, 'text', { maxlength:'160' }));
+  const welcomeDescription = textAreaField(countdownEditorCopy[8], 'countdownWelcome', navyContent.home.texts?.countdownWelcome || '', 400);
+  welcomeDescription.className = 'editor-countdown-welcome';
+  const welcomeInput = welcomeDescription.querySelector('textarea');
+  welcomeInput.required = false;
+  welcomeInput.placeholder = translations.es.countdownWelcomeCopy;
+  countdownDetails.append(welcomeDescription);
+  const syncLandingOptions = () => {
+    for (const element of [playbackField, volumeField, countdownDetails]) element.hidden = !countdownInput.checked;
+  };
   countdownInput.addEventListener('change', syncLandingOptions);
   syncLandingOptions();
-  settings.replaceChildren(seasonField, countdownField, playbackField, volumeField, fallbackField, faviconField, idleField);
+  settings.replaceChildren(seasonField, countdownField, countdownDetails, playbackField, volumeField, fallbackField, faviconField, idleField);
   concertList.replaceChildren(...navyContent.home.concerts.filter(editableConcert).map(concertEditorRow));
   memberList.replaceChildren(...navyContent.home.members.map(memberEditorRow));
   socialList.replaceChildren(...navyContent.home.socials.map(socialEditorRow));
@@ -2227,9 +2257,15 @@ function readEditorSongs() {
 function editorContent() {
   const homeTexts = contentEditor.querySelector('[data-editor-home-texts]');
   const defaultSeason = contentEditor.querySelector('[name="defaultSeason"]').value;
-  const initialPlayback = contentEditor.querySelector('[name="initialPlayback"]:checked').value;
-  const initialSongId = initialPlayback === 'custom' ? contentEditor.querySelector('[name="initialSongId"]').value : '';
+  const initialPlayback = navyContent.home.settings?.initialPlayback || 'random';
+  const initialSongId = initialPlayback === 'custom' ? navyContent.home.settings.initialSongId : '';
   const countdownEnabled = contentEditor.querySelector('[name="countdownEnabled"]').checked;
+  const countdownPlayback = contentEditor.querySelector('[name="countdownPlayback"]:checked').value;
+  const countdownSongId = countdownPlayback === 'custom' ? contentEditor.querySelector('[name="countdownSongId"]').value : '';
+  const event = readCountdownEventFields();
+  const implicitEvent = !navyContent.home.settings?.countdownEvent && countdownEventFromHome(navyContent.home);
+  const usesFeatured = implicitEvent && Object.keys(event).every(key => event[key] === (implicitEvent[key] || ''));
+  const countdownEvent = !usesFeatured && Object.values(event).some(Boolean) ? event : null;
   const initialVolume = Math.max(0, Math.min(100, Number(contentEditor.querySelector('[name="initialVolume"]').value) || 0));
   const sessionIdleEnabled = contentEditor.querySelector('[name="sessionIdleEnabled"]').checked;
   const sessionIdleHours = Math.max(24, Math.min(168, Number(contentEditor.querySelector('[name="sessionIdleHours"]').value) || 24));
@@ -2242,6 +2278,7 @@ function editorContent() {
     month:row.querySelector('[name="month"]').value,
     year:row.querySelector('[name="year"]').value,
     time:row.querySelector('[name="time"]').value,
+    secondTime:row.querySelector('[name="secondTime"]').value,
     location:row.querySelector('[name="location"]').value.trim(),
     showSoon:row.querySelector('[name="showSoon"]').checked,
     status:navyContent.home.concerts.some(concert => !editableConcert(concert)) ? 'soon' : index === 0 ? 'next' : 'soon'
@@ -2289,7 +2326,7 @@ function editorContent() {
     const [minutes, seconds] = row.querySelector('[name="liveChapterTime"]').value.split(':').map(Number);
     return { title:row.querySelector('[name="liveChapterTitle"]').value.trim(), seconds:minutes*60+seconds };
   }).sort((a,b)=>a.seconds-b.seconds);
-  return { home:{ settings:{ defaultSeason, initialPlayback, initialSongId, countdownEnabled, initialVolume, sessionIdleEnabled, sessionIdleHours, fallbackLanguage, faviconMode }, live:{...navyContent.home.live,chapters}, texts:{ heroIntro:homeTexts.querySelector('[name="heroIntro"]').value.trim(), soundBody:homeTexts.querySelector('[name="soundBody"]').value.trim(), bandBody:homeTexts.querySelector('[name="bandBody"]').value.trim() }, translations:structuredClone(editorTranslations), translationSource:structuredClone(editorTranslationSource), concerts:[...navyContent.home.concerts.filter(concert => !editableConcert(concert)), ...concerts], members, socials }, events, ensembles:{ 'cor-band':{ events:editorEnsembleDrafts['cor-band'], links:editorEnsembleLinkDrafts['cor-band'] }, strings:{ events:editorEnsembleDrafts.strings, links:editorEnsembleLinkDrafts.strings } }, songs, links };
+  return { home:{ settings:{ defaultSeason, initialPlayback, initialSongId, countdownEnabled, countdownPlayback, countdownSongId, countdownEvent, initialVolume, sessionIdleEnabled, sessionIdleHours, fallbackLanguage, faviconMode }, live:{...navyContent.home.live,chapters}, texts:{ heroIntro:homeTexts.querySelector('[name="heroIntro"]').value.trim(), soundBody:homeTexts.querySelector('[name="soundBody"]').value.trim(), bandBody:homeTexts.querySelector('[name="bandBody"]').value.trim(), countdownWelcome:contentEditor.querySelector('[name="countdownWelcome"]').value.trim() }, translations:structuredClone(editorTranslations), translationSource:structuredClone(editorTranslationSource), concerts:[...navyContent.home.concerts.filter(concert => !editableConcert(concert)), ...concerts], members, socials }, events, ensembles:{ 'cor-band':{ events:editorEnsembleDrafts['cor-band'], links:editorEnsembleLinkDrafts['cor-band'] }, strings:{ events:editorEnsembleDrafts.strings, links:editorEnsembleLinkDrafts.strings } }, songs, links };
 }
 
 function syncEditorAccess() {
@@ -2503,6 +2540,17 @@ async function saveEditorChanges(translateBeforeSave = false) {
     syncEditorAccess();
     return false;
   }
+  const event = readCountdownEventFields();
+  if (Object.values(event).some(Boolean) && !(event.name && event.date && event.time)) {
+    setEditorStatus(({
+      es:'Completa el nombre, la fecha y la hora del concierto de la cuenta atrás.',
+      ca:'Completa el nom, la data i l’hora del concert del compte enrere.',
+      en:'Enter a name, date and time for the countdown concert.',
+      fr:'Renseignez le nom, la date et l’heure du concert.',
+      it:'Inserisci nome, data e ora del concerto.'
+    })[portalLanguage]);
+    return false;
+  }
   const saveButtons = [...contentEditor.querySelectorAll('.editor-save')];
   saveButtons.forEach((button) => { button.disabled = true; });
   setEditorStatus(editorText.saving);
@@ -2522,7 +2570,26 @@ async function saveEditorChanges(translateBeforeSave = false) {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || 'save_failed');
-    if (JSON.stringify(result.content?.home?.settings || {}) !== JSON.stringify(contentToSave.home.settings)) throw new Error('settings_not_saved');
+    const welcomeText = contentToSave.home.texts.countdownWelcome;
+    if (welcomeText && result.content?.home?.texts?.countdownWelcome !== welcomeText) throw new Error('worker_update_required');
+    const savedSettings = result.content?.home?.settings || {};
+    const expectedSettings = contentToSave.home.settings;
+    const legacyCountdown = { countdownPlayback:'random-navies', countdownSongId:'', countdownEvent:null };
+    for (const [key, expected] of Object.entries(expectedSettings)) {
+      const actual = Object.hasOwn(savedSettings, key) ? savedSettings[key] : legacyCountdown[key];
+      const matches = key === 'countdownEvent' && expected && actual
+        ? Object.keys(expected).every(field => expected[field] === (actual[field] ?? (field === 'secondTime' ? '' : undefined)))
+        : expected === actual;
+      if (!matches) {
+        throw new Error(Object.hasOwn(legacyCountdown, key) && !Object.hasOwn(savedSettings, key)
+          ? 'worker_update_required' : 'settings_not_saved');
+      }
+    }
+    const savedConcerts = result.content?.home?.concerts || [];
+    if (contentToSave.home.concerts.some(concert => concert.secondTime &&
+      !savedConcerts.some(saved => saved.id === concert.id && saved.secondTime === concert.secondTime))) {
+      throw new Error('worker_update_required');
+    }
     const usersResponse = await fetch(`${portalApiUrl}/users`, {
       method:'PUT',
       headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${session.token}` },
@@ -2548,12 +2615,25 @@ async function saveEditorChanges(translateBeforeSave = false) {
     setEditorStatus(editorText.saved, true);
     return true;
   } catch (error) {
-    setEditorStatus(error.message === 'invalid_session' ? editorText.expiredAgain : editorText.saveError);
+    const workerUpdate = ({
+      es:'Actualiza el Worker de Cloudflare para guardar los ajustes de la cuenta atrás.',
+      ca:'Actualitza el Worker de Cloudflare per desar els ajustos del compte enrere.',
+      en:'Update the Cloudflare Worker to save the countdown settings.',
+      fr:'Mettez à jour le Worker Cloudflare pour enregistrer les réglages du compte à rebours.',
+      it:'Aggiorna il Worker Cloudflare per salvare le impostazioni del conto alla rovescia.'
+    })[portalLanguage];
+    setEditorStatus(error.message === 'invalid_session' ? editorText.expiredAgain
+      : error.message === 'worker_update_required' ? workerUpdate : editorText.saveError);
     return false;
   } finally {
     saveButtons.forEach((button) => { button.disabled = false; });
   }
 }
+
+editorForm.addEventListener('invalid', (event) => {
+  editorStatusAction = 'save';
+  setEditorStatus(event.target.validationMessage || editorText.saveError);
+}, true);
 
 editorForm.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -2669,7 +2749,7 @@ loginForm.addEventListener('submit', async (event) => {
       requestAnimationFrame(() => window.scrollTo({ top:0, left:0, behavior:'instant' }));
     }
   } else {
-    loginError.textContent = 'Usuario o contraseña incorrectos.';
+    loginError.textContent = window.naviesLoginError();
   }
 });
 

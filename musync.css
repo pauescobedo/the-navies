@@ -524,3 +524,54 @@ body.route-musync #main-nav > a.content-editor-trigger,body.route-musync .mobile
   .musync-player-actions { grid-area:actions; }
   .musync-volume { grid-area:volume; }
 }
+
+.musync-v2 .musync-concert-note {
+  margin:4px 0 8px;
+  padding:6px 9px;
+  border-inline-start:2px solid var(--accent);
+  border-radius:4px;
+  background:rgba(255,255,255,.07);
+  color:#e4edf1;
+  font-size:11px;
+  line-height:1.35;
+}
+@media (max-width:700px) {
+  .musync-player-panel > .musync-concert-note {
+    grid-column:1 / -1;
+    grid-row:4;
+    margin:2px 0 0;
+  }
+}
+
+.musync-sections:not([hidden]) {
+  display:flex;
+  gap:6px;
+  min-width:0;
+  overflow-x:auto;
+  padding:3px 1px 5px;
+  margin:2px 0 7px;
+  scrollbar-width:thin;
+}
+.musync-sections button {
+  flex:none;
+  padding:5px 10px;
+  border:1px solid color-mix(in srgb,var(--accent) 70%,transparent);
+  border-radius:999px;
+  background:rgba(255,255,255,.07);
+  color:#e4edf1;
+  font:inherit;
+  font-size:11px;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.musync-sections button:is(:hover, :focus-visible) {
+  border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 18%,transparent);
+}
+@media (max-width:700px) {
+  .musync-player-panel > .musync-sections {
+    grid-column:1 / -1;
+    grid-row:4;
+    margin:0;
+  }
+}
