@@ -864,11 +864,11 @@ const languagePicker = document.querySelector('#language-picker');
 const languageTrigger = languagePicker.querySelector('.language-trigger');
 const languageMenu = languagePicker.querySelector('.language-menu');
 const languageOptions = [...languageMenu.querySelectorAll('[data-language]')];
-Object.assign(translations.es, { spring:'Primavera', summer:'Verano', autumn:'Otoño', winter:'Invierno' });
-Object.assign(translations.ca, { spring:'Primavera', summer:'Estiu', autumn:'Tardor', winter:'Hivern' });
-Object.assign(translations.en, { spring:'Spring', summer:'Summer', autumn:'Autumn', winter:'Winter' });
-Object.assign(translations.it, { spring:'Primavera', summer:'Estate', autumn:'Autunno', winter:'Inverno' });
-Object.assign(translations.fr, { spring:'Printemps', summer:'Été', autumn:'Automne', winter:'Hiver' });
+Object.assign(translations.es, { spring:'Primavera', summer:'Verano', autumn:'Otoño', winter:'Invierno', christmas:'Naviesdad' });
+Object.assign(translations.ca, { spring:'Primavera', summer:'Estiu', autumn:'Tardor', winter:'Hivern', christmas:'Naviesdad' });
+Object.assign(translations.en, { spring:'Spring', summer:'Summer', autumn:'Autumn', winter:'Winter', christmas:'Naviesdad' });
+Object.assign(translations.it, { spring:'Primavera', summer:'Estate', autumn:'Autunno', winter:'Inverno', christmas:'Naviesdad' });
+Object.assign(translations.fr, { spring:'Printemps', summer:'Été', autumn:'Automne', winter:'Hiver', christmas:'Naviesdad' });
 Object.assign(translations.es, { visualVocals:'Voces', visualBass:'Bajo', visualGuitar:'Guitarra', visualKeys:'Teclados', visualDrums:'Batería', sessionActive:'Sesión iniciada', sessionClosed:'Sesión cerrada' });
 Object.assign(translations.ca, { visualVocals:'Veus', visualBass:'Baix', visualGuitar:'Guitarra', visualKeys:'Teclats', visualDrums:'Bateria', sessionActive:'Sessió iniciada', sessionClosed:'Sessió tancada' });
 Object.assign(translations.en, { visualVocals:'Vocals', visualBass:'Bass', visualGuitar:'Guitar', visualKeys:'Keyboards', visualDrums:'Drums', sessionActive:'Signed in', sessionClosed:'Signed out' });
@@ -925,7 +925,8 @@ const seasonThemes = {
   spring: { color:'#F4A7C1', icon:'🌸' },
   summer: { color:'#FFD76A', icon:'☀️' },
   autumn: { color:'#C77B52', icon:'🍁' },
-  winter: { color:'#A8DADC', icon:'❄️' }
+  winter: { color:'#A8DADC', icon:'❄️' },
+  christmas: { color:'#bd3e56', icon:'🎄' }
 };
 let naviesFaviconMode = cachedSiteSettings.faviconMode === 'static' ? 'static' : 'dynamic';
 let siteFooter = document.querySelector('footer');
@@ -1368,7 +1369,7 @@ siteMusicAudio.addEventListener('ended', () => {
 });
 
 function setSeason(season, persist = true) {
-  const selected = seasonThemes[season] ? season : 'autumn';
+  const selected = seasonThemes[season] ? season : 'christmas';
   document.documentElement.dataset.season = selected;
   document.documentElement.style.setProperty('--accent', seasonThemes[selected].color);
   const faviconAccent = naviesFaviconMode === 'static' ? '#d7f27d' : seasonThemes[selected].color;
@@ -1385,9 +1386,265 @@ function setSeason(season, persist = true) {
     localStorage.setItem('the-navies-season', selected);
   }
 }
+const snowMotionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+const snowCardSelector = '.member .avatar:not(.pale), .member[data-member="keys"] .avatar, .featured-show, .sound-stage, .contact-card, .login-panel, .live-feature, .live-concert-cover, .musync-player-panel, .musync-library-panel, .audio-dialog, .musync-list-dialog, .musync-confirm-dialog';
+const garlandCardSelector = '.member:not([data-member="keys"]) .avatar.pale, .private-card, .member-dialog, .account-dialog';
+const snowRidges = new WeakMap();
+const snowSvgNamespace = 'http://www.w3.org/2000/svg';
+function addNaviesdadSnowCaps(container) {
+  for (const card of container.querySelectorAll(snowCardSelector)) {
+    if (card.classList.contains('naviesdad-snow-card')) continue;
+    const snow = document.createElement('span');
+    snow.className = 'naviesdad-snow-cap';
+    snow.setAttribute('aria-hidden', 'true');
+    const svg = document.createElementNS(snowSvgNamespace, 'svg');
+    svg.setAttribute('viewBox', '0 0 480 32');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    const depth = Math.max(6, Math.min(15, Math.round(card.clientWidth / 39) || 9));
+    const ridge = [[0, 12]];
+    for (let i = 1; i <= depth; i++) {
+      ridge.push([Math.round(i * 480 / (depth + 1)), Math.round(12 + Math.random() * 16)]);
+    }
+    ridge.push([480, 12]);
+    const surface = document.createElementNS(snowSvgNamespace, 'path');
+    surface.setAttribute('class', 'naviesdad-snow-surface');
+    const edge = document.createElementNS(snowSvgNamespace, 'path');
+    const drawRidge = (points) => {
+      surface.setAttribute('d', `M0 0 H480 V12 ${curveForSnowRidge(points.slice().reverse())} Z`);
+      edge.setAttribute('d', `M0 12 ${curveForSnowRidge(points)}`);
+    };
+    edge.setAttribute('class', 'naviesdad-snow-edge');
+    drawRidge(ridge);
+    let amount = 0;
+    let center = 0;
+    let direction = 1;
+    let frame = 0;
+    let lastBrush = -Infinity;
+
+    function settle(now) {
+      const goal = now - lastBrush < 150 ? 1 : 0;
+      amount += (goal - amount) * (goal ? .33 : .12);
+      if (!goal && amount < .01) {
+        amount = frame = 0;
+        drawRidge(ridge);
+        return;
+      }
+      drawRidge(ridge.map(([x, y]) => {
+        if (x === 0 || x === 480) return [x, y];
+        const offset = (x - center) * direction;
+        const dip = Math.max(0, 1 - Math.abs(offset) / 65);
+        const pile = Math.max(0, 1 - Math.abs(offset - 65) / 48);
+        return [x, Math.max(4, Math.min(31, y + amount * (6 * pile - 10 * dip)))];
+      }));
+      frame = requestAnimationFrame(settle);
+    }
+
+    snowRidges.set(card, (x, push) => {
+      center = 480 * x / card.clientWidth;
+      if (push) direction = Math.sign(push);
+      lastBrush = performance.now();
+      if (!frame) frame = requestAnimationFrame(settle);
+    });
+    svg.append(surface, edge);
+    snow.append(svg);
+    card.classList.add('naviesdad-snow-card');
+    const flakes = document.createElement('span');
+    flakes.className = 'naviesdad-card-flakes';
+    flakes.setAttribute('aria-hidden', 'true');
+    card.append(snow, flakes);
+  }
+}
+
+function curveForSnowRidge(points) {
+  return points.slice(1).map(([x, y], index) => {
+    const [lastX, lastY] = points[index];
+    const middle = (lastX + x) / 2;
+    return `C ${middle} ${lastY} ${middle} ${y} ${x} ${y}`;
+  }).join(' ');
+}
+
+function addNaviesdadGarlands(container) {
+  for (const card of container.querySelectorAll(garlandCardSelector)) {
+    if (card.classList.contains('naviesdad-garland-card')) continue;
+    const garland = document.createElement('span');
+    garland.className = 'naviesdad-garland';
+    garland.setAttribute('aria-hidden', 'true');
+    const wire = document.createElementNS(snowSvgNamespace, 'svg');
+    wire.setAttribute('viewBox', '0 0 1000 48');
+    wire.setAttribute('preserveAspectRatio', 'none');
+    const cable = document.createElementNS(snowSvgNamespace, 'path');
+    cable.setAttribute('vector-effect', 'non-scaling-stroke');
+    wire.append(cable);
+    garland.append(wire);
+    animateNaviesdadGarland(card, garland, cable);
+    card.classList.add('naviesdad-garland-card');
+    card.append(garland);
+  }
+}
+
+function animateNaviesdadGarland(card, garland, cable) {
+  const colors = ['#df9b45', '#e16c84', '#4ba77a', '#e6b75e'];
+  const bulbs = [];
+  let knots = [0, 24, 14, 25, 0];
+  let position = 0;
+  let speed = 0;
+  let target = 0;
+  let frame = 0;
+  let previousTime = 0;
+
+  function draw() {
+    const segments = knots.length - 1;
+    const span = 1000 / segments;
+    const heights = knots.map((height, i) => {
+      const t = i / segments;
+      return height + (i === 0 || i === segments ? 0 : 8) + Math.sin(Math.PI * t) * (t - .5) * position * 20;
+    });
+    let path = 'M0 0';
+    for (let i = 0; i < segments; i++) {
+      path += ` C${(i + 1 / 3) * span} ${heights[i]} ${(i + 2 / 3) * span} ${heights[i + 1]} ${(i + 1) * span} ${heights[i + 1]}`;
+    }
+    cable.setAttribute('d', path);
+
+    bulbs.forEach((bulb, i) => {
+      const t = (i + 1) / (bulbs.length + 1);
+      const segment = Math.floor(t * segments);
+      const fraction = t * segments - segment;
+      const eased = fraction * fraction * (3 - 2 * fraction);
+      const y = heights[segment] + (heights[segment + 1] - heights[segment]) * eased;
+      bulb.style.setProperty('--bulb-x', `${t * 100}%`);
+      bulb.style.setProperty('--bulb-y', `${y}px`);
+      bulb.style.setProperty('--bulb-sway', `${Math.sin(Math.PI * t) * position * 14}deg`);
+    });
+  }
+
+  const resize = new ResizeObserver(([entry]) => {
+    const width = entry.contentRect.width;
+    if (!width) return;
+    const count = Math.max(3, Math.round(width / 44) - 1);
+    while (bulbs.length > count) bulbs.pop().remove();
+    while (bulbs.length < count) {
+      const bulb = document.createElement('i');
+      bulb.style.setProperty('--bulb-color', colors[bulbs.length % colors.length]);
+      bulbs.push(bulb);
+      garland.append(bulb);
+    }
+    knots = width < 240 ? [0, 24, 13, 23, 0] : [0, 23, 11, 26, 15, 23, 0];
+    draw();
+  });
+  resize.observe(garland);
+
+  function tick(time) {
+    const step = previousTime ? Math.min((time - previousTime) / 16.67, 2) : 1;
+    previousTime = time;
+    speed = (speed + (target - position) * .09 * step) * Math.pow(.79, step);
+    position += speed * step;
+    if (snowMotionPreference.matches || (Math.abs(target - position) < .002 && Math.abs(speed) < .002)) {
+      position = snowMotionPreference.matches ? 0 : target;
+      speed = previousTime = frame = 0;
+      draw();
+      return;
+    }
+    draw();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function bend(next) {
+    if (next === target) return;
+    target = next;
+    if (!frame) frame = requestAnimationFrame(tick);
+  }
+
+  draw();
+  card.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch' || snowMotionPreference.matches || !garland.getClientRects().length) return;
+    const bounds = garland.getBoundingClientRect();
+    const y = event.clientY - bounds.top;
+    bend(y >= 0 && y <= bounds.height + 8
+      ? Math.max(-1, Math.min(1, (event.clientX - bounds.left) / bounds.width * 2 - 1))
+      : 0);
+  }, { passive:true });
+  card.addEventListener('pointerleave', () => bend(0));
+}
+
+addNaviesdadSnowCaps(document);
+addNaviesdadGarlands(document);
+const nvaSnowCatalog = document.getElementById('live-home');
+if (nvaSnowCatalog && !nvaSnowCatalog.querySelector('.live-feature')) {
+  const watchCatalog = new MutationObserver(() => {
+    if (!nvaSnowCatalog.querySelector('.live-feature')) return;
+    watchCatalog.disconnect();
+    addNaviesdadSnowCaps(nvaSnowCatalog);
+  });
+  watchCatalog.observe(nvaSnowCatalog, { childList:true });
+}
+
+let touchedSnowCard;
+let snowRestoreTimer;
+let lastSnowPuff = 0;
+let lastSnowBrushX = -Infinity;
+function scatterNaviesdadSnow(card, x) {
+  const now = performance.now();
+  if (now - lastSnowPuff < 64 || Math.abs(x - lastSnowBrushX) < 6) return;
+  const push = Number.isFinite(lastSnowBrushX) ? Math.max(-38, Math.min(38, (x - lastSnowBrushX) * 1.5)) : 0;
+  lastSnowPuff = now;
+  lastSnowBrushX = x;
+  for (let i = 0; i < 4; i++) {
+    const flake = document.createElement('span');
+    flake.className = 'naviesdad-snow-puff';
+    flake.setAttribute('aria-hidden', 'true');
+    flake.style.setProperty('--puff-left', `${x}px`);
+    flake.style.setProperty('--puff-size', `${2 + Math.random() * 3}px`);
+    flake.style.setProperty('--puff-x', `${Math.round(push + (Math.random() - .5) * 42)}px`);
+    flake.style.setProperty('--puff-arc', `${Math.round(-6 - Math.random() * 10)}px`);
+    flake.style.setProperty('--puff-duration', `${600 + Math.random() * 220}ms`);
+    flake.style.setProperty('--puff-y', `${Math.round(20 + Math.random() * 28)}px`);
+    card.append(flake);
+    setTimeout(() => flake.remove(), 850);
+  }
+}
+function brushNaviesdadSnow(event) {
+  if (document.documentElement.dataset.season !== 'christmas' || snowMotionPreference.matches
+    || document.body.classList.contains('live-watching')) return;
+  const card = event.target.closest('.naviesdad-snow-card');
+  if (card !== touchedSnowCard) {
+    touchedSnowCard?.classList.remove('is-brushing-snow');
+    touchedSnowCard = card;
+    lastSnowBrushX = -Infinity;
+  }
+  if (!card) return;
+  const bounds = card.getBoundingClientRect();
+  if (event.clientY - bounds.top > 30 || event.clientX < bounds.left || event.clientX > bounds.right) {
+    card.classList.remove('is-brushing-snow');
+    lastSnowBrushX = -Infinity;
+    return;
+  }
+  const x = Math.round(event.clientX - bounds.left);
+  snowRidges.get(card)?.(x, Number.isFinite(lastSnowBrushX) ? x - lastSnowBrushX : 0);
+  card.style.setProperty('--snow-brush-x', `${x}px`);
+  scatterNaviesdadSnow(card, x);
+  card.classList.add('is-brushing-snow');
+  clearTimeout(snowRestoreTimer);
+  snowRestoreTimer = setTimeout(() => {
+    card.classList.remove('is-brushing-snow');
+    lastSnowBrushX = -Infinity;
+  }, 700);
+}
+const musyncSnowPage = document.getElementById('page-musync');
+if (!musyncSnowPage) {
+  const watchMusync = new MutationObserver(() => {
+    const page = document.getElementById('page-musync');
+    if (!page) return;
+    watchMusync.disconnect();
+    addNaviesdadSnowCaps(page);
+  });
+  watchMusync.observe(document.body, { childList:true, subtree:true });
+}
+
+window.addEventListener('pointermove', brushNaviesdadSnow, { passive:true });
+window.addEventListener('pointerdown', brushNaviesdadSnow, { passive:true });
 window.naviesSetSeason = setSeason;
 window.naviesRefreshFavicon = () => setSeason(document.documentElement.dataset.season || 'autumn', false);
-setSeason(window.__naviesInitialSeason || cachedSiteSettings.defaultSeason || localStorage.getItem('the-navies-season') || 'autumn', false);
+setSeason(window.__naviesInitialSeason || 'christmas', false);
 requestAnimationFrame(() => document.documentElement.classList.add('theme-ready'));
 seasonControl.querySelectorAll('.season-option').forEach((button) => button.addEventListener('click', () => setSeason(button.dataset.season)));
 Object.assign(translations.es, { navVideos:'NVA Live', time:'13:00h', tvSoonTitle:'Estamos afinando<br><em>la pantalla.</em>', tvSoonCopy:'Próximamente publicaremos aquí los primeros vídeos de The Navies.' });
@@ -1699,6 +1956,7 @@ accountDialog.innerHTML = `
     </section>
   </div>`;
 document.body.append(accountDialog);
+addNaviesdadGarlands(document);
 const authToast = document.createElement('div');
 authToast.className = 'auth-toast';
 authToast.setAttribute('role', 'status');
@@ -1801,8 +2059,17 @@ window.naviesRefreshMember = () => {
       if (!response.ok) return false;
       const result = await response.json();
       if (!result.member || memberAuth()?.token !== auth.token) return false;
+      const currentMember = memberAuth()?.member;
+      const refreshedMember = result.member;
+      const currentAccess = [...(currentMember?.access || [])].sort();
+      const refreshedAccess = [...(refreshedMember.access || [])].sort();
+      const memberChanged = currentMember?.username !== refreshedMember.username
+        || currentMember?.name !== refreshedMember.name
+        || JSON.stringify(currentAccess) !== JSON.stringify(refreshedAccess);
       localStorage.setItem('navies-member-auth',JSON.stringify(result));
-      window.dispatchEvent(new CustomEvent('navies-auth-change',{detail:{member:result.member.username}}));
+      if (memberChanged) {
+        window.dispatchEvent(new CustomEvent('navies-auth-change',{detail:{member:refreshedMember.username}}));
+      }
       return true;
     } catch (_) { return false; }
     finally { memberRefreshPending = null; }

@@ -311,7 +311,7 @@
   .musync-track-copy small,.musync-table-cell { font-size:9px; }
   body.route-musync footer .season-control { width:100%; align-items:stretch; flex-direction:column; gap:13px; }
   body.route-musync footer .musyc-footer-back { order:0; align-self:flex-start; }
-  body.route-musync footer .season-options { order:1; width:100%; margin-left:0; border-radius:20px; display:grid; grid-template-columns:1fr 1fr; }
+  body.route-musync footer .season-options { order:1; align-self:flex-end; width:min(100%, 24rem); margin-inline-start:auto; border-radius:20px; display:grid; grid-template-columns:1fr 1fr; }
 }
 @media(max-width:900px) {
   .musync-expanded { padding:18px; }

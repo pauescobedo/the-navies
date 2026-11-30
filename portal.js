@@ -135,7 +135,18 @@ const naviesdadSongs = [
   ['medley-final','Medley Final'],
   ['all-i-want-for-christmas-is-you-reprise','All I Want for Christmas Is You - Reprise']
 ].map(([id, title]) => ({ id:`naviesdad/${id}`, title }));
-naviesdadSongs.forEach(({id}) => { scoreLibrary[id] = []; });
+const naviesdadMaterials = [
+  ['lyrics', 'letra.pdf'],
+  ['chords', 'acordes.pdf'],
+  ['keyboard', 'teclado.pdf'],
+  ['bass', 'bajo.pdf'],
+  ['general', 'general.pdf']
+];
+naviesdadSongs.forEach(({ id }) => {
+  scoreLibrary[id] = naviesdadMaterials.filter(([key]) =>
+    key !== 'keyboard' || id !== 'naviesdad/santa-claus-rudolph'
+  );
+});
 const auxiliarySongIds = new Set(Object.keys(scoreLibrary).filter((id) => id.includes('/')));
 const ensembleCopies = {
   es:{ strings:'Conjunto de Cuerdas' }, ca:{ strings:'Conjunt de Cordes' }, en:{ strings:'String Ensemble' }, fr:{ strings:'Ensemble à cordes' }, it:{ strings:'Ensemble d’archi' }
@@ -143,7 +154,7 @@ const ensembleCopies = {
 const ensembleCopy = ensembleCopies[portalLanguage] || ensembleCopies.es;
 const editorEnsembleNames = { 'the-navies':'The Navies', 'cor-band':'Cor-Band', strings:ensembleCopy.strings, naviesdad:'Naviesdad' };
 const repertoireTitle = document.querySelector('.repertoire-card .card-heading h3');
-if (repertoireTitle) repertoireTitle.dataset.concertTitle = repertoireTitle.textContent.trim();
+if (repertoireTitle) repertoireTitle.dataset.concertTitle = translations[portalLanguage]?.sagreraFestName || repertoireTitle.dataset.concertTitle;
 const ensembleContent = {
   'cor-band':{
     numbered:false,
@@ -173,6 +184,12 @@ const ensembleContent = {
   }
 };
 let selectedEnsemble = 'naviesdad';
+let ensembleMember;
+function savedNavyEnsemble(member, access) {
+  let saved;
+  try { saved = localStorage.getItem(`navies-last-ensemble:${member}`); } catch (_) {}
+  return access.includes(saved) ? saved : null;
+}
 ensembleContent.naviesdad = {
   numbered:true, songs:naviesdadSongs, links:[], events:[
     {id:'naviesdad-2026-12-04',type:'rehearsal',name:'Ensayo',date:'2026-12-04',time:'17:30–18:45',location:''},
@@ -535,24 +552,55 @@ function monthLabel(month, language = 'es') {
   return new Intl.DateTimeFormat(language, { month:'short' }).format(date).replace('.', '').toUpperCase();
 }
 
+let navyContentVersion = '';
+let navyHomeVersion = '';
+
 function renderNavyContent(content) {
+  const version = JSON.stringify(content);
+  if (version === navyContentVersion) return;
+  navyContentVersion = version;
   navyContent = structuredClone(content);
+  if (content.seasonRolloutRevision === 'naviesdad-2026') {
+    try { localStorage.setItem('navies-season-default-2026', navyContent.home.settings.defaultSeason); } catch (_) {}
+  } else {
+    navyContent.home.settings = { ...navyContent.home.settings, defaultSeason:'christmas' };
+  }
   navyContent.home.translations = mergeHomeTranslations(navyContent.home?.translations);
   navyContent.links = (navyContent.links || []).filter((link) => link.id !== 'drive');
   if (navyContent.ensembles?.['cor-band']) navyContent.ensembles['cor-band'].links = (navyContent.ensembles['cor-band'].links || []).filter((link) => link.id !== 'cor-band-drive');
-  renderHomeContent(navyContent.home);
-  renderSelectedEnsemble();
+  const homeVersion = JSON.stringify(navyContent.home);
+  if (homeVersion !== navyHomeVersion) {
+    navyHomeVersion = homeVersion;
+    renderHomeContent(navyContent.home);
+  }
+  syncEnsembleAccess();
 }
 
 function theNaviesUpcomingEvents() {
   return navyContent?.events || [];
 }
 
+let renderedGeneralAccess;
+let renderedSetlist;
+let renderedCalendar;
+
 function renderSelectedEnsemble() {
   if (!navyContent) return;
   const content = selectedEnsemble === 'the-navies' ? { songs:navyContent.songs, events:theNaviesUpcomingEvents(), numbered:true } : { ...ensembleContent[selectedEnsemble], songs:navyContent.ensembles?.[selectedEnsemble]?.songs ?? ensembleContent[selectedEnsemble].songs, events:navyContent.ensembles?.[selectedEnsemble]?.events || ensembleContent[selectedEnsemble].events };
-  renderSetlist(content.songs, content.numbered);
-  renderEvents(content.events);
+  const mayViewGeneral = window.naviesCurrentMember?.() === 'pauescobedo';
+  const setlistVersion = JSON.stringify([selectedEnsemble, content.numbered, content.songs]);
+  if (setlistVersion !== renderedSetlist) {
+    renderedSetlist = setlistVersion;
+    renderSetlist(content.songs, content.numbered);
+  } else if (renderedGeneralAccess !== mayViewGeneral) {
+    decorateScoreSongs();
+  }
+  renderedGeneralAccess = mayViewGeneral;
+  const calendarVersion = JSON.stringify([selectedEnsemble, localToday(), content.events]);
+  if (calendarVersion !== renderedCalendar) {
+    renderedCalendar = calendarVersion;
+    renderEvents(content.events);
+  }
   const firstConcert = content.events.filter(event => event.type === 'concert' && event.date)
     .sort((a,b) => eventDateValue(a) - eventDateValue(b))[0];
   const dateLabel = dashboard.querySelector('.repertoire-card .card-kicker');
@@ -583,9 +631,13 @@ const calendarMonths = [10,11].map(month => new Intl.DateTimeFormat(portalLangua
   .format(new Date(2026,month,1)).replace(/\./g,'').toLocaleUpperCase(portalLanguage));
 dashboard.querySelector('.calendar-card .card-kicker').textContent = calendarMonths.join(' — ') + ' · 2026';
 let contentRequest;
-function loadNavyContent() {
+let lastNavyFetchAt = 0;
+const navyRefreshInterval = 60000;
+function loadNavyContent({ silent = false } = {}) {
   if (contentRequest) return contentRequest;
-  loadNotice.textContent = loadingText;
+  lastNavyFetchAt = Date.now();
+  const versionAtStart = navyContentVersion;
+  if (!silent) loadNotice.textContent = loadingText;
   contentRequest = (async () => {
     try {
       if (!portalApiUrl) throw new Error();
@@ -593,14 +645,14 @@ function loadNavyContent() {
       if (!response.ok) throw new Error();
       const result = await response.json();
       if (!result.content) throw new Error();
-      renderNavyContent(result.content);
-      syncEnsembleAccess();
+      if (navyContentVersion === versionAtStart) renderNavyContent(result.content);
       loadNotice.hidden = true;
     } catch {
+      if (silent) return;
       const retry = document.createElement('button');
       retry.type = 'button';
       retry.textContent = retryText;
-      retry.onclick = loadNavyContent;
+      retry.onclick = () => loadNavyContent();
       loadNotice.replaceChildren(retry);
       loadNotice.hidden = false;
     }
@@ -637,7 +689,7 @@ function decorateScoreSongs() {
       item.append(link);
       container.append(item);
     });
-    if (!Object.hasOwn(scoreLibrary, song) || song.startsWith('conjunt-de-cordes/') || song === 'naviesdad/have-you-ever-seen-the-snow') return;
+    if (!Object.hasOwn(scoreLibrary, song) || song.startsWith('conjunt-de-cordes/')) return;
     const audioId = song.includes('/') ? song : `the-navies/${song}`;
     const audioSource = `${audioRoot}/${audioId}.mp3`;
     const divider = document.createElement('span');
@@ -647,6 +699,7 @@ function decorateScoreSongs() {
     const audioButton = document.createElement('button');
     audioButton.className = 'audio-open';
     audioButton.type = 'button';
+    audioButton.dataset.audioSong = song;
     audioButton.dataset.audioSrc = audioSource;
     audioButton.dataset.audioTitle = songTitle;
     audioButton.dataset.practicePitchWarning = String(['sweet-caroline','the-final-countdown','the-final-countdown-reprise'].includes(song));
@@ -659,8 +712,9 @@ decorateScoreSongs();
 
 const ensembleSwitcher = document.createElement('div');
 ensembleSwitcher.className = 'ensemble-switcher';
+ensembleSwitcher.hidden = true;
 ensembleSwitcher.setAttribute('aria-label', ({ es:'Seleccionar formación', ca:'Seleccionar formació', en:'Select ensemble', fr:'Sélectionner la formation', it:'Seleziona formazione' })[portalLanguage] || 'Seleccionar formación');
-ensembleSwitcher.innerHTML = `<button type="button" data-ensemble="the-navies" aria-pressed="true">The Navies</button><button type="button" data-ensemble="cor-band" aria-pressed="false">Cor-Band</button><button type="button" data-ensemble="strings" aria-pressed="false">${ensembleCopy.strings}</button>`;
+ensembleSwitcher.innerHTML = `<button type="button" data-ensemble="the-navies" aria-pressed="false">The Navies</button><button type="button" data-ensemble="cor-band" aria-pressed="false">Cor-Band</button><button type="button" data-ensemble="strings" aria-pressed="false">${ensembleCopy.strings}</button>`;
 const dashboardTools = document.createElement('div');
 dashboardTools.className = 'dashboard-tools';
 const musycLaunch = document.createElement('button');
@@ -678,6 +732,10 @@ ensembleSwitcher.addEventListener('click', (event) => {
   const button = event.target.closest('[data-ensemble]');
   if (!button || button.dataset.ensemble === selectedEnsemble) return;
   selectedEnsemble = button.dataset.ensemble;
+  const member = window.naviesCurrentMember?.();
+  if (member) {
+    try { localStorage.setItem(`navies-last-ensemble:${member}`, selectedEnsemble); } catch (_) {}
+  }
   const grid = dashboard.querySelector('.dashboard-grid');
   grid.classList.add('ensemble-changing');
   window.setTimeout(() => {
@@ -689,19 +747,28 @@ ensembleSwitcher.addEventListener('click', (event) => {
 });
 
 function syncEnsembleAccess() {
-  const access = window.naviesMemberAccess?.() || [];
+  const member = window.naviesCurrentMember?.();
+  const access = member ? (window.naviesMemberAccess?.() || []) : [];
   const buttons = [...ensembleSwitcher.querySelectorAll('[data-ensemble]')];
   buttons.forEach((button) => { button.hidden = !access.includes(button.dataset.ensemble); });
   const available = buttons.filter((button) => !button.hidden);
-  ensembleSwitcher.hidden = available.length <= 1;
+
   const grid = dashboard.querySelector('.dashboard-grid');
-  if (grid) grid.hidden = !navyContent || available.length === 0;
-  if (available.length && !access.includes(selectedEnsemble)) {
-    selectedEnsemble = available[0].dataset.ensemble;
-    renderSelectedEnsemble();
+  if (!available.length || !navyContent) {
+    ensembleSwitcher.hidden = true;
+    grid.hidden = true;
+    delete grid.dataset.navyReady;
+    return;
   }
+  if (member !== ensembleMember || !access.includes(selectedEnsemble)) {
+    ensembleMember = member;
+    selectedEnsemble = savedNavyEnsemble(member, access) || available[0].dataset.ensemble;
+  }
+  renderSelectedEnsemble();
+  grid.dataset.navyReady = 'true';
+  grid.hidden = false;
+  ensembleSwitcher.hidden = available.length <= 1;
 }
-window.addEventListener('navies-auth-change', () => { if (selectedEnsemble === 'the-navies') renderSelectedEnsemble(); });
 
 const audioDialog = document.querySelector('#audio-dialog');
 const audioPlayer = document.querySelector('#audio-player');
@@ -715,6 +782,101 @@ const practicePitchWarning = ({
   fr:'Il s’agit de la version originale, qui n’est pas dans la tonalité utilisée au concert. Pour répéter dans la bonne tonalité, ouvre Musync et sélectionne la version de répétition.',
   it:'Questa è la versione originale e non è nella tonalità che verrà usata al concerto. Per provare nella tonalità corretta, apri Musync e seleziona la versione di prova.'
 })[portalLanguage] || 'Esta es la versión original y no está en el tono con el que se tocará en el concierto. Para ensayar en el tono correcto, abre Musync y selecciona la versión de práctica.';
+const navyAudioChapters = {
+  'naviesdad/santa-claus-rudolph':[['Mariah', 0], ['Rudolph', 116], ['Bruce', 190]],
+  'naviesdad/medley-final':[['Jingle Bells', 0], ['Jingle Bell Rock', 104], ['Feliz Navidad', 170]]
+};
+const navyAudioNotes = ({
+  es:{ transitions:'Las transiciones entre secciones de este audio serán diferentes en el concierto.', lyrics:'La letra de este audio es distinta de la que cantaremos en el concierto.', chapters:'Secciones de la canción' },
+  ca:{ transitions:'Les transicions entre seccions d’aquest àudio seran diferents al concert.', lyrics:'La lletra d’aquest àudio és diferent de la que cantarem al concert.', chapters:'Seccions de la cançó' },
+  en:{ transitions:'The transitions between sections in this recording will be different at the concert.', lyrics:'The lyrics in this recording differ from those we will sing at the concert.', chapters:'Song sections' },
+  fr:{ transitions:'Les transitions entre les sections de cet enregistrement seront différentes au concert.', lyrics:'Les paroles de cet enregistrement diffèrent de celles que nous chanterons au concert.', chapters:'Sections de la chanson' },
+  it:{ transitions:'Le transizioni fra le sezioni di questo audio saranno diverse al concerto.', lyrics:'Il testo di questo audio è diverso da quello che canteremo al concerto.', chapters:'Sezioni del brano' }
+})[portalLanguage];
+const audioChapterBar = document.createElement('div');
+audioChapterBar.className = 'audio-dialog-chapters';
+audioChapterBar.setAttribute('role', 'group');
+audioChapterBar.setAttribute('aria-labelledby', 'navy-audio-chapter-heading');
+const audioChapterHeading = document.createElement('p');
+audioChapterHeading.id = 'navy-audio-chapter-heading';
+audioChapterHeading.textContent = navyAudioNotes.chapters;
+audioChapterBar.hidden = true;
+audioPlayer.after(audioChapterBar);
+let navyChapterJump = null;
+
+function cancelNavyChapterFade() {
+  if (!navyChapterJump) return;
+  const jump = navyChapterJump;
+  navyChapterJump = null;
+  jump.controller.abort();
+  clearTimeout(jump.timeout);
+  cancelAnimationFrame(jump.frame);
+  if (jump.level !== null) setAudioLevel(audioPlayer, jump.level);
+}
+
+function playNavyAudioChapter(seconds) {
+  cancelNavyChapterFade();
+  const jump = { controller:new AbortController(), level:null, frame:null, timeout:null };
+  const options = { signal:jump.controller.signal };
+  navyChapterJump = jump;
+  if (seconds > 0 && typeof setAudioLevel === 'function') {
+    jump.level = getAudioLevel(audioPlayer);
+    ensureAudioGain(audioPlayer);
+    resumeNaviesAudio();
+    setAudioLevel(audioPlayer, 0);
+  }
+
+  let applied = false;
+  const startFade = () => {
+    if (!applied || audioPlayer.seeking || audioPlayer.paused || audioPlayer.readyState < 2) return;
+    if (jump.frame !== null) return;
+    if (jump.level === null) {
+      cancelNavyChapterFade();
+      return;
+    }
+    clearTimeout(jump.timeout);
+    const startedAt = performance.now();
+    const tick = (now) => {
+      const progress = Math.min(1, (now - startedAt) / 1000);
+      setAudioLevel(audioPlayer, jump.level * progress);
+      if (progress < 1) jump.frame = requestAnimationFrame(tick);
+      else cancelNavyChapterFade();
+    };
+    jump.frame = requestAnimationFrame(tick);
+  };
+
+  const applySeek = () => {
+    const target = Number.isFinite(audioPlayer.duration) ? Math.min(seconds, audioPlayer.duration) : seconds;
+    audioPlayer.currentTime = target;
+    applied = true;
+    startFade();
+  };
+
+  for (const event of ['seeked', 'playing', 'timeupdate']) {
+    audioPlayer.addEventListener(event, startFade, options);
+  }
+  jump.timeout = setTimeout(() => {
+    if (navyChapterJump === jump) cancelNavyChapterFade();
+  }, 8000);
+  if (audioPlayer.readyState >= 1) applySeek();
+  else audioPlayer.addEventListener('loadedmetadata', applySeek, { ...options, once:true });
+
+  audioPlayer.play().catch(() => {
+    if (navyChapterJump === jump) cancelNavyChapterFade();
+  });
+}
+
+function renderNavyAudioChapters(chapters = []) {
+  audioChapterBar.hidden = !chapters.length;
+  audioChapterBar.replaceChildren(audioChapterHeading, ...chapters.map(([name, seconds]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = name;
+    button.addEventListener('click', () => playNavyAudioChapter(seconds));
+    return button;
+  }));
+}
+
 let navyAudioYieldingToSiteMusic = false;
 audioPlayer.addEventListener('play', () => window.naviesPauseSiteMusicForNavyAudio?.());
 audioPlayer.addEventListener('pause', () => {
@@ -731,15 +893,23 @@ window.naviesStopNavyAudioForSiteMusic = () => {
 document.addEventListener('click', (event) => {
   const button = event.target.closest('.audio-open');
   if (!button) return;
+  cancelNavyChapterFade();
+  const song = button.dataset.audioSong;
+  const chapters = navyAudioChapters[song];
+  const note = chapters ? navyAudioNotes.transitions
+    : ['have-you-ever-seen-the-rain','naviesdad/have-you-ever-seen-the-snow'].includes(song) ? navyAudioNotes.lyrics
+    : button.dataset.practicePitchWarning === 'true' ? practicePitchWarning : '';
   audioDialogTitle.textContent = button.dataset.audioTitle;
-  audioDialogWarning.hidden = button.dataset.practicePitchWarning !== 'true';
-  audioDialogWarning.textContent = audioDialogWarning.hidden ? '' : practicePitchWarning;
+  audioDialogWarning.textContent = note;
+  audioDialogWarning.hidden = !note;
+  renderNavyAudioChapters(chapters);
   audioPlayer.src = button.dataset.audioSrc;
   audioDialogDownload.href = button.dataset.audioSrc;
   audioDialogDownload.setAttribute('download', '');
   audioDialog.showModal();
 });
 function closeAudioDialog() {
+  cancelNavyChapterFade();
   navyAudioYieldingToSiteMusic = false;
   audioPlayer.pause();
   window.naviesResumeSiteMusicAfterNavyAudio?.();
@@ -747,6 +917,11 @@ function closeAudioDialog() {
   audioPlayer.load();
   audioDialog.close();
 }
+audioPlayer.addEventListener('error', cancelNavyChapterFade);
+audioDialog.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  closeAudioDialog();
+});
 document.querySelector('.audio-dialog-close').addEventListener('click', closeAudioDialog);
 audioDialog.addEventListener('click', (event) => { if (event.target === audioDialog) closeAudioDialog(); });
 
@@ -1850,6 +2025,7 @@ function populateEditor() {
   const seasonSelect = document.createElement('select');
   seasonSelect.name = 'defaultSeason';
   const seasonNames = ({ es:{ spring:'🌸 Primavera', summer:'☀️ Verano', autumn:'🍁 Otoño', winter:'❄️ Invierno' }, ca:{ spring:'🌸 Primavera', summer:'☀️ Estiu', autumn:'🍁 Tardor', winter:'❄️ Hivern' }, en:{ spring:'🌸 Spring', summer:'☀️ Summer', autumn:'🍁 Autumn', winter:'❄️ Winter' }, fr:{ spring:'🌸 Printemps', summer:'☀️ Été', autumn:'🍁 Automne', winter:'❄️ Hiver' }, it:{ spring:'🌸 Primavera', summer:'☀️ Estate', autumn:'🍁 Autunno', winter:'❄️ Inverno' } })[portalLanguage];
+  seasonNames.christmas = '🎄 ' + translations[portalLanguage].christmas;
   Object.entries(seasonNames).forEach(([value, label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; option.selected = navyContent.home.settings?.defaultSeason === value; seasonSelect.append(option); });
   seasonField.append(seasonSelect);
   const playbackField = document.createElement('div');
@@ -2436,7 +2612,7 @@ window.setInterval(syncEditorAccess, 1000);
 loadNavyContent();
 window.naviesRefreshMember?.();
 
-let portalReady = false;
+let lastPortalLogin;
 let portalTransitionTimer;
 let contentEditorOpen = false;
 let editorOriginRoute = 'espacio-navy';
@@ -2454,13 +2630,17 @@ function syncPortal() {
   if (isLoggedIn) memberName.textContent = window.naviesMemberName(member);
   syncEnsembleAccess();
 
-  if (!portalReady) {
+  if (lastPortalLogin === isLoggedIn) return;
+  const firstSync = lastPortalLogin === undefined;
+  lastPortalLogin = isLoggedIn;
+  if (firstSync) {
     applyPortalState(isLoggedIn);
-    portalReady = true;
     return;
   }
 
   clearTimeout(portalTransitionTimer);
+  spaceEntry.classList.remove('portal-leaving');
+  dashboard.classList.remove('portal-leaving');
   const outgoing = isLoggedIn ? spaceEntry : dashboard;
   const incoming = isLoggedIn ? dashboard : spaceEntry;
   if (outgoing.hidden) {
@@ -2493,7 +2673,19 @@ loginForm.addEventListener('submit', async (event) => {
   }
 });
 
+function refreshOpenNavySpace() {
+  if (document.visibilityState !== 'visible' || document.documentElement.dataset.route !== 'espacio-navy'
+    || location.hash === '#edicion' || location.hash === '#edicion-del-sitio'
+    || !window.naviesCurrentMember?.() || dashboard.hidden
+    || Date.now() - lastNavyFetchAt < navyRefreshInterval) return;
+  loadNavyContent({ silent:Boolean(navyContent) });
+}
+
 window.addEventListener('navies-auth-change', syncPortal);
+window.addEventListener('focus', refreshOpenNavySpace);
+document.addEventListener('visibilitychange', refreshOpenNavySpace);
+window.addEventListener('navies-route-change', () => requestAnimationFrame(refreshOpenNavySpace));
+window.setInterval(refreshOpenNavySpace, navyRefreshInterval);
 syncPortal();
 syncEditorAccess();
 if ((location.hash === '#edicion' || location.hash === '#edicion-del-sitio') && !editContentButton.hidden) {

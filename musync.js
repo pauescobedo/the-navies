@@ -95,11 +95,12 @@
     { file:"summer-sound-4/Waka Waka", ext:'m4a', artist:'Shakira', title:'Waka Waka', album:'summer-sound-4', duration:8.892, disc:4, trackNo:23 },
     { file:"summer-sound-4/We Will Rock You", ext:'m4a', artist:'Queen', title:'We Will Rock You', album:'summer-sound-4', duration:78.121, disc:2, trackNo:11 },
     { file:"summer-sound-4/When The Saints Go Marching In", ext:'m4a', artist:'Tradicional', title:'When the Saints Go Marching In', album:'summer-sound-4', duration:86.484, disc:4, trackNo:18 },
-    { file:'naviesdad/all-i-want-for-christmas-is-you', artist:'Naviesdad', title:'All I Want for Christmas Is You', album:'naviesdad', duration:235.337, trackNo:1 },
-    { file:'naviesdad/last-christmas', artist:'Naviesdad', title:'Last Christmas', album:'naviesdad', duration:254.537, trackNo:2 },
+    { file:'naviesdad/all-i-want-for-christmas-is-you', artist:'Mariah Carey', title:'All I Want for Christmas Is You', album:'naviesdad', duration:235.337, trackNo:1 },
+    { file:'naviesdad/last-christmas', artist:'Wham!', title:'Last Christmas', album:'naviesdad', duration:254.537, trackNo:2 },
     { file:'naviesdad/santa-claus-rudolph', artist:'Naviesdad', title:'Santa Claus & Rudolph Are Comin’ to Town', album:'naviesdad', duration:363.494, trackNo:3 },
     { file:'naviesdad/medley-final', artist:'Naviesdad', title:'Medley Final', album:'naviesdad', duration:267.415, trackNo:5 },
-    { file:'naviesdad/all-i-want-for-christmas-is-you-reprise', artist:'Naviesdad', title:'All I Want for Christmas Is You – Reprise', album:'naviesdad', duration:120.738, trackNo:6 }
+    { file:'naviesdad/all-i-want-for-christmas-is-you-reprise', artist:'Mariah Carey', title:'All I Want for Christmas Is You – Reprise', album:'naviesdad', duration:120.738, trackNo:6 },
+    { file:'naviesdad/have-you-ever-seen-the-snow', artist:'Creedence Clearwater Revival', basedOn:true, unavailable:true, title:'Have You Ever Seen the Snow?', album:'naviesdad', trackNo:4 }
   ];
   const albums = [
     { id:'the-navies', title:'The Navies', artist:'The Navies', category:'sagrera', cover:'assets/images/musync-cover.png' },
@@ -311,10 +312,26 @@
     if (view === 'album-detail') return tracks.map((_,index)=>index).filter(index=>tracks[index].album===selectedAlbum).sort((a,b)=>(tracks[a].trackNo??a)-(tracks[b].trackNo??b));
     return tracks.map((_,index) => index);
   }
+  const basedOnLabel = ({ es:'Basada en', ca:'Basada en', en:'Based on', fr:'D’après', it:'Basata su' })[language];
+  function artistCredit(track) {
+    return track?.artist ? (track.basedOn ? `<em>${basedOnLabel}</em> ` : '') + escape(track.artist) : 'Musync';
+  }
+
   function trackRow(index, position) {
     const track = tracks[index];
     const albumDetail = view === 'album-detail';
     const songsTable = view === 'songs';
+    if (track.unavailable) {
+      const credit = artistCredit(track);
+      return `<article class="musync-track is-pending ${songsTable ? 'is-song-table' : 'is-album-track'}">
+        <span class="musync-track-play">${String(songsTable ? position+1 : track.trackNo).padStart(2, '0')}</span>
+        ${songsTable ? `<img class="musync-track-art" src="${rootPath}${coverFor(track)}?v=20261129-381" alt="">
+          <span class="musync-table-cell musync-table-title">${escape(track.title)}</span>
+          <span class="musync-table-cell">${credit}</span><span class="musync-table-cell">${escape(albumFor(track).title)}</span>`
+          : `<div class="musync-track-copy"><strong>${escape(track.title)}</strong><small>${credit}</small></div>`}
+        <small class="musync-pending-label">${copy.comingSoon}</small>
+      </article>`;
+    }
     const ordered = view === 'queue' || view === 'favorites' || (view === 'playlists' && Boolean(selectedPlaylist));
     const orderControls = ordered ? `<div class="musync-order-actions"><button data-ms-move="up" data-position="${position}" aria-label="${copy.moveUp}" ${position===0?'disabled':''}>↑</button><button data-ms-move="down" data-position="${position}" aria-label="${copy.moveDown}" ${position===indexesForView().length-1?'disabled':''}>↓</button></div>` : '';
     const favoriteButton = `<button class="musync-track-favorite${state.favorites.includes(index)?' is-active':''}" data-ms-favorite-track="${index}" type="button" aria-label="${state.favorites.includes(index)?copy.removeFavorite:copy.addFavorite}">${state.favorites.includes(index)?'♥':'♡'}</button>`;
@@ -322,14 +339,14 @@
       <button class="musync-track-play" data-ms-play="${index}" type="button"><span>${String(position+1).padStart(2,'0')}</span>${svg.play}</button>
       <img class="musync-track-art" src="${rootPath}${coverFor(track)}?v=20261129-381" alt="">
       <button class="musync-table-cell musync-table-title" data-ms-play="${index}" type="button">${escape(track.title)}</button>
-      <button class="musync-table-cell" data-ms-play="${index}" type="button">${escape(track.artist)}</button>
+      <button class="musync-table-cell" data-ms-play="${index}" type="button">${artistCredit(track)}</button>
       <button class="musync-table-cell" data-ms-play="${index}" type="button">${escape(albumFor(track).title)}</button>
       ${favoriteButton}<button class="musync-track-more" data-ms-track-menu="${index}" type="button" aria-label="Más opciones"><i></i><i></i><i></i></button>
     </article>`;
     return `<article class="musync-track${index === current ? ' is-active' : ''}${albumDetail?' is-album-track':''}${songsTable?' is-song-table':''}${ordered?' is-orderable':''}" data-ms-track="${index}" data-ms-position="${position}" ${ordered?'draggable="true"':''}>
       <button class="musync-track-play" data-ms-play="${index}" type="button"><span>${albumDetail&&track.trackNo?String(track.trackNo).padStart(2,'0'):String(position+1).padStart(2,'0')}</span>${svg.play}</button>
       ${albumDetail?'':`<img class="musync-track-art" src="${rootPath}${coverFor(track)}?v=20261129-381" alt="">`}
-      <button class="musync-track-copy" data-ms-play="${index}" type="button"><strong>${escape(track.title)}</strong>${songsTable?`<small class="musync-table-artist">${escape(track.artist)}</small><small class="musync-table-album">${escape(albumFor(track).title)}</small>`:`<small>${escape(track.artist)}</small>`}</button>
+      <button class="musync-track-copy" data-ms-play="${index}" type="button"><strong>${escape(track.title)}</strong>${songsTable?`<small class="musync-table-artist">${artistCredit(track)}</small><small class="musync-table-album">${escape(albumFor(track).title)}</small>`:`<small>${artistCredit(track)}</small>`}</button>
       ${orderControls}${favoriteButton}<button class="musync-track-more" data-ms-track-menu="${index}" type="button" aria-label="Más opciones"><i></i><i></i><i></i></button>
     </article>`;
   }
@@ -411,9 +428,9 @@
     const track = tracks[current];
     $('.musync-expand').innerHTML = track?.lyrics ? svg.expand : svg.fullscreen;
     $('[data-ms-title]').textContent = track?.title || copy.nothingPlaying;
-    $('[data-ms-artist]').textContent = track?.artist || 'Musync';
+    $('[data-ms-artist]').innerHTML = artistCredit(track);
     $('[data-ms-full-title]').textContent = track?.title || copy.nothingPlaying;
-    $('[data-ms-full-artist]').textContent = track?.artist || 'Musync';
+    $('[data-ms-full-artist]').innerHTML = artistCredit(track);
     page.querySelectorAll('.musync-cover,.musync-expanded-player').forEach(element => element.classList.toggle('is-empty', !track));
     $('.musync-cover').disabled = !track;
     $('.musync-expand').disabled = !track;
@@ -455,7 +472,7 @@
   }
   function addRecent(index) { state.recent = [index,...state.recent.filter(item => item !== index)].slice(0,10); save(); }
   async function play(index, restart = true, sequence = null) {
-    if (!tracks[index]) return;
+    if (!tracks[index] || tracks[index].unavailable) return;
     if(Array.isArray(sequence)&&sequence.length)playbackSequence=[...sequence];
     if (current !== index) { current = index; state.currentTrack=index; state.currentTime=0; audio.src = source(tracks[index]); restart = true; await loadLyrics(); }
     if (restart) {
@@ -468,7 +485,7 @@
     try { await audio.play(); } catch (_) {}
     render();
   }
-  const sequenceForPlayback = () => playbackSequence.length ? playbackSequence : tracks.map((_,index)=>index);
+  const sequenceForPlayback = () => playbackSequence.length ? playbackSequence : tracks.flatMap((track,index)=>track.unavailable?[]:[index]);
   function followingInSequence(index=current,wrap=false){
     const sequence=sequenceForPlayback();
     const position=sequence.indexOf(index);

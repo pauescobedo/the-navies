@@ -81,20 +81,20 @@
   <style>html:not(.nav-ready) #main-nav>a::after{opacity:0!important}html.countdown-entry,html.countdown-entry body{background:#17304a!important}html.countdown-entry .countdown-landing{position:fixed;inset:0;background:#17304a}html.countdown-entry.countdown-entering .countdown-landing>*{visibility:hidden}@media(max-width:900px){html:not(.nav-ready) #main-nav{display:none!important}}</style>
   <script>if('scrollRestoration'in history)history.scrollRestoration='manual';if(location.hash==='#edicion'||location.hash==='#edicion-del-sitio')document.documentElement.classList.add('editor-route-pending')</script>
   <script>try{const n=performance.getEntriesByType('navigation')[0],r=n&&n.type==='reload',c=!location.hash||location.hash==='#countdown',i=sessionStorage.getItem('the-navies-internal-navigation')==='1',v=sessionStorage.getItem('the-navies-countdown-revealed')==='1',e=sessionStorage.getItem('the-navies-countdown-enabled');if(c&&e!=='0'){document.documentElement.classList.add('countdown-entry');if(r||!(i&&v))document.documentElement.classList.add('countdown-welcome','countdown-entering','countdown-preloading')}}catch(e){if(!location.hash&&sessionStorage.getItem('the-navies-countdown-enabled')!=='0')document.documentElement.classList.add('countdown-entry','countdown-welcome','countdown-entering','countdown-preloading')}</script>
-  <script>try{const c={spring:'#F4A7C1',summer:'#FFD76A',autumn:'#C77B52',winter:'#A8DADC'},g=JSON.parse(localStorage.getItem('navies-site-settings')||'{}'),i=sessionStorage.getItem('the-navies-internal-navigation')==='1';sessionStorage.removeItem('the-navies-internal-navigation');const l=sessionStorage.getItem('the-navies-language-season');sessionStorage.removeItem('the-navies-language-season');window.__naviesLanguageSeason=Boolean(c[l]);const s=(c[l]&&l)||(i&&localStorage.getItem('the-navies-season'))||g.defaultSeason||'autumn';window.__naviesInitialSeason=c[s]?s:'autumn';document.documentElement.dataset.season=window.__naviesInitialSeason;document.documentElement.style.setProperty('--accent',c[window.__naviesInitialSeason])}catch(e){document.documentElement.dataset.season='autumn'}</script>
+  <script>try{const c={spring:'#F4A7C1',summer:'#FFD76A',autumn:'#C77B52',winter:'#A8DADC',christmas:'#bd3e56'},g=localStorage.getItem('navies-season-default-2026'),i=sessionStorage.getItem('the-navies-internal-navigation')==='1';sessionStorage.removeItem('the-navies-internal-navigation');const l=sessionStorage.getItem('the-navies-language-season');sessionStorage.removeItem('the-navies-language-season');window.__naviesLanguageSeason=Boolean(c[l]);const s=(c[l]&&l)||(i&&localStorage.getItem('the-navies-season'))||g||'christmas';window.__naviesInitialSeason=c[s]?s:'christmas';document.documentElement.dataset.season=window.__naviesInitialSeason;document.documentElement.style.setProperty('--accent',c[window.__naviesInitialSeason])}catch(e){document.documentElement.dataset.season='christmas'}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="preload" href="../script.js?v=20261120-344" as="script">
-  <link rel="stylesheet" href="../styles.css?v=20261112-293">
-  <link rel="stylesheet" href="../subpages.css?v=20261129-396">
-  <link rel="stylesheet" href="../musync.css?v=20261113-325">
+  <link rel="preload" href="../script.js?v=20261130-424" as="script">
+  <link rel="stylesheet" href="../styles.css?v=20261130-427">
+  <link rel="stylesheet" href="../subpages.css?v=20261130-407">
+  <link rel="stylesheet" href="../musync.css?v=20261130-419">
   <link rel="stylesheet" href="../live.css?v=20261130-399">
-  <script defer src="../script.js?v=20261129-390"></script>
+  <script defer src="../script.js?v=20261130-424"></script>
   <script defer src="../admin-config.js?v=20261129-392"></script>
   <script defer src="../admin.js?v=20261116-337"></script>
-  <script defer src="../portal.js?v=20261129-394"></script>
-  <script defer src="../musync.js?v=20261129-381"></script>
+  <script defer src="../portal.js?v=20261130-407"></script>
+  <script defer src="../musync.js?v=20261130-417"></script>
   <script defer src="../live.js?v=20261130-398"></script>
 </head>
 <body>
@@ -260,7 +260,7 @@
     </section>
 
     <section class="manifesto" aria-label="Manifiesto">
-      <div class="marquee" aria-hidden="true"><span>TURN IT UP · THE NAVIES · LIVE &amp; LOUD · </span><span>TURN IT UP · THE NAVIES · LIVE &amp; LOUD · </span></div>
+      <div class="marquee" aria-hidden="true"><span class="marquee-normal">TURN IT UP · THE NAVIES · LIVE &amp; LOUD · </span><span class="marquee-normal">TURN IT UP · THE NAVIES · LIVE &amp; LOUD · </span><span class="marquee-naviesdad">FELIZ NAVIESDAD · VILLANCICOS EN DIRECTO · PRÓSPERO AÑO NUEVO · </span><span class="marquee-naviesdad">FELIZ NAVIESDAD · VILLANCICOS EN DIRECTO · PRÓSPERO AÑO NUEVO · </span></div>
     </section>
 
     <section class="contact section-pad" id="contacto">
@@ -320,31 +320,14 @@
       <p data-navy-loading role="status"></p>
       <div class="dashboard-grid" hidden>
         <article class="private-card repertoire-card reveal">
-          <div class="card-heading"><div><p class="card-kicker">21 NOV · 2026</p><h3 data-i18n="sagreraFestName">Fiestas de La Sagrera 2026</h3></div><span class="concert-status" data-i18n="nextShow">Próximo concierto</span></div>
+          <div class="card-heading"><div><p class="card-kicker">21 NOV · 2026</p><h3 data-concert-title="Fiestas de La Sagrera 2026"></h3></div><span class="concert-status" data-i18n="nextShow">Próximo concierto</span></div>
           <p data-i18n="concertScoresCopy">Partituras y materiales organizados según el repertorio del concierto.</p>
-          <div class="setlist">
-            <div class="song-row"><span class="song-number">01</span><strong>Shake It Off</strong><div class="material-tags" data-score-song="shake-it-off"></div></div>
-            <div class="song-row"><span class="song-number">02</span><strong>...Baby One More Time</strong><div class="material-tags" data-score-song="baby-one-more-time"></div></div>
-            <div class="song-row"><span class="song-number">03</span><strong>Sweet Caroline</strong><div class="material-tags" data-score-song="sweet-caroline"></div></div>
-            <div class="song-row"><span class="song-number">04</span><strong>Don't Look Back In Anger</strong><div class="material-tags" data-score-song="dont-look-back-in-anger"></div></div>
-            <div class="song-row"><span class="song-number">05</span><strong>The Final Countdown</strong><div class="material-tags" data-score-song="the-final-countdown"></div></div>
-            <div class="song-row"><span class="song-number">06</span><strong>Have You Ever Seen The Rain?</strong><div class="material-tags" data-score-song="have-you-ever-seen-the-rain"></div></div>
-            <div class="song-row"><span class="song-number">07</span><strong>The Final Countdown (Reprise)</strong><div class="material-tags" data-score-song="the-final-countdown-reprise"></div></div>
-          </div>
+          <div class="setlist"></div>
         </article>
         <article class="private-card calendar-card reveal">
           <div class="card-heading"><div><p class="card-kicker">NOV — DIC · 2026</p><h3 data-i18n="importantDates">Fechas importantes</h3></div></div>
           <p data-i18n="calendarCopy">Ensayos y actuaciones previstas para preparar las Fiestas de La Sagrera.</p>
-          <div class="event-list">
-            <div class="event-item"><time datetime="2026-10-16"><strong>16</strong><span>OCT</span></time><div><b data-i18n="rehearsal">Ensayo</b><small data-i18n="rehearsalTime">17:30h</small></div></div>
-            <div class="event-item"><time datetime="2026-10-23"><strong>23</strong><span>OCT</span></time><div><b data-i18n="rehearsal">Ensayo</b><small data-i18n="rehearsalTime">17:30h</small></div></div>
-            <div class="event-item"><time datetime="2026-11-06"><strong>06</strong><span>NOV</span></time><div><b data-i18n="rehearsal">Ensayo</b><small data-i18n="rehearsalTime">17:30h</small></div></div>
-            <div class="event-item"><time datetime="2026-11-07"><strong>07</strong><span>NOV</span></time><div><b data-i18n="extraRehearsal">Ensayo Extra</b><small>18:00h</small></div></div>
-            <div class="event-item"><time datetime="2026-11-13"><strong>13</strong><span>NOV</span></time><div><b data-i18n="rehearsal">Ensayo</b><small>17:30–19:30h · BCN Fusió Sant Andreu</small></div></div>
-            <div class="event-item"><time datetime="2026-11-14"><strong>14</strong><span>NOV</span></time><div><b data-i18n="extraRehearsal">Ensayo Extra</b><small>18:00–20:00h · BCN Fusió La Sagrera</small></div></div>
-            <div class="event-item highlight"><time datetime="2026-11-20"><strong>20</strong><span>NOV</span></time><div><b data-i18n="dressRehearsal">Ensayo General</b><small>17:30–19:30h · BCN Fusió Sant Andreu</small></div></div>
-            <div class="event-item concert"><time datetime="2026-11-21"><strong>21</strong><span>NOV</span></time><div><b data-i18n="sagreraFestName">Fiestas de La Sagrera 2026</b><small>14:00h · Plaza Masadas</small></div></div>
-          </div>
+          <div class="event-list"></div>
           <div class="calendar-useful-links">
           <h4 data-i18n="usefulLinks">Listas de reproducción</h4>
           <div class="useful-links-list">
