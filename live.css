@@ -236,17 +236,18 @@ body.route-media footer .site-music-play svg { fill:var(--player-contrast)!impor
 
 .live-watch-view:not(.has-started-video) .live-channel-bug { visibility:hidden; }
 .live-channel-bug {
-  --live-channel-ink:color-mix(in srgb, var(--accent, #C77B52) 22%, #080a10);
+  --live-channel-ink:#fff;
   position:absolute;
   right:max(3.2%, env(safe-area-inset-right));
   top:max(5.7%, env(safe-area-inset-top));
   z-index:1;
   width:8.5%;
   height:auto;
-  opacity:.86;
   pointer-events:none;
   filter:drop-shadow(0 1px 3px #0005);
 }
+.live-channel-bug [fill="var(--accent, #C77B52)"] { fill-opacity:.86; }
+
 
 @media (max-width: 600px), (max-height: 600px) and (pointer: coarse) {
   .live-channel-bug {

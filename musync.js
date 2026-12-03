@@ -138,7 +138,7 @@
     <div class="musync-login-gate" hidden><form data-ms-login><span>MUSYNC</span><h1>${copy.memberAccess}</h1><p>${copy.loginCopy}</p><label><span>${copy.username}</span><input name="username" autocomplete="username" autocapitalize="none" required></label><label><span>${copy.password}</span><input name="password" type="password" autocomplete="current-password" required></label><p class="musync-login-error" data-ms-login-error aria-live="polite"></p><button type="submit">${copy.enter}</button></form></div>
     <div class="musync-app" data-ms-app>
       <aside class="musync-player-panel">
-        <button class="musync-cover" type="button" aria-label="${copy.expand}"><img src="${rootPath}assets/images/musync-cover.png?v=20261129-381" alt="The Navies"></button>
+        <button class="musync-cover" type="button" aria-label="${copy.expand}"><img src="${rootPath}assets/images/musync-cover.png?v=20261203-449" alt="The Navies"></button>
         <div class="musync-current-copy"><h1><span data-ms-title>The Navies</span></h1><p data-ms-artist>Musync</p></div>
         <p class="musync-concert-note" hidden></p><div class="musync-sections" data-ms-sections hidden></div>
         <div class="musync-timeline"><input data-ms-progress type="range" min="0" max="1000" value="0" aria-label="Progreso"><div><span data-ms-current>0:00</span><span data-ms-duration>0:00</span></div></div>
@@ -191,7 +191,7 @@
       <button class="musync-expanded-back" type="button" aria-label="${copy.back}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6H3M15 3v6h6M9 21v-6H3m12 6v-6h6"/></svg></button>
       <div class="musync-expanded-grid">
         <div class="musync-expanded-player">
-          <img src="${rootPath}assets/images/musync-cover.png?v=20261129-381" alt="The Navies"><div class="musync-full-title-row"><h2><span data-ms-full-title>The Navies</span></h2><div><button data-ms-full-favorite type="button" aria-label="${copy.addFavorite}">♡</button><button data-ms-full-list type="button" aria-label="${copy.addList}">＋</button></div></div><p data-ms-full-artist>Musync</p><p class="musync-concert-note" hidden></p><div class="musync-sections" data-ms-sections hidden></div>
+          <img src="${rootPath}assets/images/musync-cover.png?v=20261203-449" alt="The Navies"><div class="musync-full-title-row"><h2><span data-ms-full-title>The Navies</span></h2><div><button data-ms-full-favorite type="button" aria-label="${copy.addFavorite}">♡</button><button data-ms-full-list type="button" aria-label="${copy.addList}">＋</button></div></div><p data-ms-full-artist>Musync</p><p class="musync-concert-note" hidden></p><div class="musync-sections" data-ms-sections hidden></div>
           <div class="musync-full-timeline"><input data-ms-full-progress type="range" min="0" max="1000" value="0" aria-label="Progreso"><div><span data-ms-full-current>0:00</span><span data-ms-full-duration>0:00</span></div></div>
           <div class="musync-full-controls">
             <button data-ms-full-shuffle type="button" aria-label="${copy.shuffle}">⇄</button>
@@ -347,7 +347,7 @@
       const credit = artistCredit(track);
       return `<article class="musync-track is-pending ${songsTable ? 'is-song-table' : 'is-album-track'}">
         <span class="musync-track-play">${String(songsTable ? position+1 : track.trackNo).padStart(2, '0')}</span>
-        ${songsTable ? `<img class="musync-track-art" src="${rootPath}${coverFor(track)}?v=20261129-381" alt="">
+        ${songsTable ? `<img class="musync-track-art" src="${rootPath}${coverFor(track)}?v=20261203-449" alt="">
           <span class="musync-table-cell musync-table-title">${escape(track.title)}</span>
           <span class="musync-table-cell">${credit}</span><span class="musync-table-cell">${escape(albumFor(track).title)}</span>`
           : `<div class="musync-track-copy"><strong>${escape(track.title)}</strong><small>${credit}</small></div>`}
@@ -359,7 +359,7 @@
     const favoriteButton = `<button class="musync-track-favorite${state.favorites.includes(index)?' is-active':''}" data-ms-favorite-track="${index}" type="button" aria-label="${state.favorites.includes(index)?copy.removeFavorite:copy.addFavorite}">${state.favorites.includes(index)?'♥':'♡'}</button>`;
     if (songsTable) return `<article class="musync-track is-song-table${index === current ? ' is-active' : ''}" data-ms-track="${index}">
       <button class="musync-track-play" data-ms-play="${index}" type="button"><span>${String(position+1).padStart(2,'0')}</span>${svg.play}</button>
-      <img class="musync-track-art" src="${rootPath}${coverFor(track)}?v=20261129-381" alt="">
+      <img class="musync-track-art" src="${rootPath}${coverFor(track)}?v=20261203-449" alt="">
       <button class="musync-table-cell musync-table-title" data-ms-play="${index}" type="button">${escape(track.title)}</button>
       <button class="musync-table-cell" data-ms-play="${index}" type="button">${artistCredit(track)}</button>
       <button class="musync-table-cell" data-ms-play="${index}" type="button">${escape(albumFor(track).title)}</button>
@@ -367,7 +367,7 @@
     </article>`;
     return `<article class="musync-track${index === current ? ' is-active' : ''}${albumDetail?' is-album-track':''}${songsTable?' is-song-table':''}${ordered?' is-orderable':''}" data-ms-track="${index}" data-ms-position="${position}" ${ordered?'draggable="true"':''}>
       <button class="musync-track-play" data-ms-play="${index}" type="button"><span>${albumDetail&&track.trackNo?String(track.trackNo).padStart(2,'0'):String(position+1).padStart(2,'0')}</span>${svg.play}</button>
-      ${albumDetail?'':`<img class="musync-track-art" src="${rootPath}${coverFor(track)}?v=20261129-381" alt="">`}
+      ${albumDetail?'':`<img class="musync-track-art" src="${rootPath}${coverFor(track)}?v=20261203-449" alt="">`}
       <button class="musync-track-copy" data-ms-play="${index}" type="button"><strong>${escape(track.title)}</strong>${songsTable?`<small class="musync-table-artist">${artistCredit(track)}</small><small class="musync-table-album">${escape(albumFor(track).title)}</small>`:(track.artist?`<small>${artistCredit(track)}</small>`:'')}</button>
       ${orderControls}${favoriteButton}<button class="musync-track-more" data-ms-track-menu="${index}" type="button" aria-label="Más opciones"><i></i><i></i><i></i></button>
     </article>`;
@@ -378,7 +378,7 @@
     const favorite=state.favoriteAlbums.includes(album.id);
     if(album.comingSoon)return `<article class="musync-album-card is-coming"><span class="musync-album-placeholder"><b>CC</b></span><span><small>${copy.comingSoon}</small><strong>${escape(album.title)}</strong><em>${copy.comingSoon}</em></span></article>`;
     return `<article class="musync-album-card">
-      <button class="musync-album-open" data-ms-open-album="${album.id}" type="button"><img src="${rootPath}${album.cover}?v=20261129-381" alt="${escape(album.title)}"><span><small data-ms-album-playing="${album.id}" ${isCurrent?'':'hidden'}>${copy.currentAlbum}</small><strong>${escape(album.title)}</strong><em>${count} ${copy.songs.toLocaleLowerCase()}</em></span></button>
+      <button class="musync-album-open" data-ms-open-album="${album.id}" type="button"><img src="${rootPath}${album.cover}?v=20261203-449" alt="${escape(album.title)}"><span><small data-ms-album-playing="${album.id}" ${isCurrent?'':'hidden'}>${copy.currentAlbum}</small><strong>${escape(album.title)}</strong><em>${count} ${copy.songs.toLocaleLowerCase()}</em></span></button>
       <button class="musync-album-favorite${favorite?' is-active':''}" data-ms-favorite-album="${album.id}" type="button" aria-label="${favorite?copy.removeAlbumFavorite:copy.addAlbumFavorite}">${favorite?'♥':'♡'}</button>
     </article>`;
   }
@@ -405,11 +405,11 @@
     $('[data-ms-queue-count]').textContent = state.queue.length;
     $('.musync-content').classList.toggle('is-playlists', view === 'playlists');
     albumsHost.hidden = !['album','album-detail','favorites'].includes(view);
-    if(view==='album') albumsHost.innerHTML=albumCategory('sagrera',copy.sagreraAlbums)+albumCategory('naviesdad',copy.naviesdadAlbums)+albumCategory('summer',copy.summerAlbums);
+    if(view==='album') albumsHost.innerHTML=albumCategory('naviesdad',copy.naviesdadAlbums)+albumCategory('sagrera',copy.sagreraAlbums)+albumCategory('summer',copy.summerAlbums);
     else if(view==='album-detail') {
       const favorite=state.favoriteAlbums.includes(selectedAlbumData.id);
       const categoryLabel=selectedAlbumData.category==='summer'?copy.summerAlbums:selectedAlbumData.category==='naviesdad'?copy.naviesdadAlbums:copy.sagreraAlbums;
-      albumsHost.innerHTML=`<section class="musync-album-detail"><button class="musync-album-back" data-ms-back-albums type="button" aria-label="${copy.backAlbums}">← <span>${copy.backAlbums}</span></button><img src="${rootPath}${selectedAlbumData.cover}?v=20261129-381" alt="${escape(selectedAlbumData.title)}"><div><div class="musync-album-title-row"><h4>${escape(selectedAlbumData.title)}</h4><button class="musync-album-favorite${favorite?' is-active':''}" data-ms-favorite-album="${selectedAlbumData.id}" type="button" aria-label="${favorite?copy.removeAlbumFavorite:copy.addAlbumFavorite}">${favorite?'♥':'♡'}</button></div><p>${escape(categoryLabel)} · ${tracks.filter(track=>track.album===selectedAlbum).length} ${copy.songs.toLocaleLowerCase()}</p></div></section>`;
+      albumsHost.innerHTML=`<section class="musync-album-detail"><button class="musync-album-back" data-ms-back-albums type="button" aria-label="${copy.backAlbums}">← <span>${copy.backAlbums}</span></button><img src="${rootPath}${selectedAlbumData.cover}?v=20261203-449" alt="${escape(selectedAlbumData.title)}"><div><div class="musync-album-title-row"><h4>${escape(selectedAlbumData.title)}</h4><button class="musync-album-favorite${favorite?' is-active':''}" data-ms-favorite-album="${selectedAlbumData.id}" type="button" aria-label="${favorite?copy.removeAlbumFavorite:copy.addAlbumFavorite}">${favorite?'♥':'♡'}</button></div><p>${escape(categoryLabel)} · ${tracks.filter(track=>track.album===selectedAlbum).length} ${copy.songs.toLocaleLowerCase()}</p></div></section>`;
     } else {
       const favoriteAlbums=state.favoriteAlbums.map(id=>albums.find(album=>album.id===id)).filter(Boolean);
       albumsHost.innerHTML=`<section class="musync-favorite-albums"><h4>${copy.favoriteAlbums}</h4><div>${favoriteAlbums.length?favoriteAlbums.map(albumCard).join(''):`<p class="musync-empty">${copy.empty}</p>`}</div></section>`;
@@ -477,7 +477,7 @@
       note.textContent = showConcertNote ? concertLyricsNote : '';
     });
     page.querySelectorAll('[data-ms-album-playing]').forEach(label=>{label.hidden=current<0||label.dataset.msAlbumPlaying!==track?.album;});
-    const cover = track ? `${rootPath}${coverFor(track)}?v=20261129-381` : `${rootPath}assets/images/musync-cover.png?v=20261129-381`;
+    const cover = track ? `${rootPath}${coverFor(track)}?v=20261203-449` : `${rootPath}assets/images/musync-cover.png?v=20261203-449`;
     const sideCover = $('.musync-cover img'); if(sideCover)sideCover.src=cover;
     const fullCover = $('.musync-expanded-player > img'); if(fullCover)fullCover.src=cover;
     $('[data-ms-toggle]').innerHTML = playing ? svg.pause : svg.play;

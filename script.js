@@ -326,7 +326,7 @@ function applyCountdownEvent(event, translated = {}) {
 
 function showCountdownTrackNotice(duration = 4000) {
   const notice = document.querySelector('#countdown-track-notice');
-  if (!notice) return;
+  if (!notice || countdownMuted || !countdownHasPlayed) return;
   const track = countdownPlaylist[countdownTrackIndex];
   notice.textContent = track.artist ? `${track.artist} — ${track.title}` : track.title;
   notice.classList.add('is-visible');
@@ -559,6 +559,12 @@ function toggleCountdownVolume() {
   countdownMuted = !countdownMuted;
   setAudioMuted(countdownAudio, countdownMuted);
   setCountdownVolumeLabel();
+  if (countdownMuted) {
+    clearTimeout(countdownTrackNoticeTimer);
+    const notice = document.getElementById('countdown-track-notice');
+    notice?.classList.remove('is-visible');
+    if (notice) notice.textContent = '';
+  } else showCountdownTrackNotice();
 }
 
 function activateCountdownExperience() {
@@ -1119,10 +1125,16 @@ footerQuickPlayer.addEventListener('animationend', () => footerQuickPlayer.class
 window.setTimeout(() => footerQuickPlayer.classList.remove('quick-route-entering'), 900);
 let footerQuickCloseTimer = null;
 let footerQuickTrackTimer = null;
+function siteMusicTrackLabel(track) {
+  if (!track.artist) return track.title;
+  return track.file.startsWith('ambiente/santa-claus-')
+    ? `${track.title} (${track.artist})`
+    : `${track.artist} — ${track.title}`;
+}
 function showFooterQuickTrack() {
   if (siteMusicIndex < 0) return;
   const track = siteMusicTracks[siteMusicIndex];
-  footerQuickTrack.textContent = track.artist ? `${track.artist} — ${track.title}` : track.title;
+  footerQuickTrack.textContent = siteMusicTrackLabel(track);
   window.clearTimeout(footerQuickTrackTimer);
   footerQuickTrack.classList.remove('is-visible');
   footerQuickPlayer.classList.remove('track-visible');
@@ -1193,6 +1205,62 @@ seasonControl.innerHTML = `
     ${Object.entries(seasonThemes).map(([season, theme]) => `<button class="season-option" type="button" data-season="${season}" aria-pressed="false"><span class="season-icon" aria-hidden="true">${theme.icon}</span><span data-i18n="${season}">${season}</span></button>`).join('')}
   </div>`;
 siteFooter.prepend(seasonControl);
+
+const snowCopy = {
+  es:['Nieve','Si la web va lenta, prueba a desactivar la nieve. Puedes cambiarlo más adelante con el botón de nieve del pie de página.','Aceptar','Desactivar nieve','Activar nieve'],
+  ca:['Neu','Si el web va lent, prova de desactivar la neu. Pots canviar-ho més endavant amb el botó de neu del peu de pàgina.','Acceptar','Desactivar la neu','Activar la neu'],
+  en:['Snow','If the site feels slow, try turning off the snow. You can change this later using the snow button in the footer.','Accept','Turn off snow','Turn on snow'],
+  fr:['Neige','Si le site est lent, essayez de désactiver la neige. Vous pourrez modifier ce réglage avec le bouton neige en bas de page.','Accepter','Désactiver la neige','Activer la neige'],
+  it:['Neve','Se il sito è lento, prova a disattivare la neve. Puoi cambiare questa impostazione con il pulsante della neve a fondo pagina.','Accetta','Disattiva la neve','Attiva la neve']
+};
+const snowPreferenceKey = 'the-navies-snow';
+let snowPreference;
+try { snowPreference = localStorage.getItem(snowPreferenceKey); } catch (_) {}
+
+const snowTrigger = document.createElement('button');
+snowTrigger.type = 'button';
+snowTrigger.className = 'naviesdad-snow-trigger';
+snowTrigger.disabled = true;
+snowTrigger.innerHTML = '<span aria-hidden="true">❄</span>';
+const christmasOption = seasonControl.querySelector('.season-option[data-season="christmas"]');
+const christmasControls = document.createElement('span');
+christmasControls.className = 'naviesdad-season-pair';
+const snowSlot = document.createElement('span');
+snowSlot.className = 'naviesdad-snow-slot';
+christmasOption.before(christmasControls);
+christmasControls.append(christmasOption, snowSlot);
+snowSlot.append(snowTrigger);
+
+const snowNotice = document.createElement('aside');
+snowNotice.className = 'naviesdad-snow-notice';
+snowNotice.hidden = true;
+snowNotice.innerHTML = '<strong></strong><p></p><div><button type="button" data-snow-keep></button><button type="button" data-snow-disable></button></div>';
+document.body.append(snowNotice);
+const snowKeep = snowNotice.querySelector('[data-snow-keep]');
+const snowDisable = snowNotice.querySelector('[data-snow-disable]');
+
+function syncSnowControls() {
+  const active = document.documentElement.dataset.season === 'christmas';
+  const disabled = snowPreference === 'off';
+  document.documentElement.toggleAttribute('data-snow-disabled', disabled);
+  snowTrigger.disabled = !active;
+  snowNotice.hidden = !active || Boolean(snowPreference);
+  const [title, notice, keep, off, on] = snowCopy[currentLanguage] || snowCopy.es;
+  snowTrigger.setAttribute('aria-label', disabled ? on : off);
+  snowTrigger.title = disabled ? on : off;
+  snowNotice.querySelector('strong').textContent = title;
+  snowNotice.querySelector('p').textContent = notice;
+  snowKeep.textContent = keep;
+  snowDisable.textContent = off;
+}
+function setSnowPreference(value) {
+  snowPreference = value;
+  try { localStorage.setItem(snowPreferenceKey, value); } catch (_) {}
+  syncSnowControls();
+}
+snowTrigger.addEventListener('click', () => setSnowPreference(snowPreference === 'off' ? 'on' : 'off'));
+snowKeep.addEventListener('click', () => setSnowPreference('on'));
+snowDisable.addEventListener('click', () => setSnowPreference('off'));
 
 const siteMusicAudio = seasonControl.querySelector('.site-music-audio');
 const siteMusicTrack = seasonControl.querySelector('.site-music-track');
@@ -1320,7 +1388,7 @@ function updateSiteMusicUI() {
   siteMusicMute.setAttribute('aria-label', musicMuted ? copy.musicUnmute : copy.musicMute);
   if (siteMusicIndex >= 0) {
     const track = siteMusicTracks[siteMusicIndex];
-    siteMusicTrack.textContent = track.artist ? `${track.artist} — ${track.title}` : track.title;
+    siteMusicTrack.textContent = siteMusicTrackLabel(track);
     updateSiteMusicMarquee();
   }
 }
@@ -1558,6 +1626,7 @@ siteMusicAudio.addEventListener('ended', () => {
 function setSeason(season, persist = true) {
   const selected = seasonThemes[season] ? season : 'christmas';
   document.documentElement.dataset.season = selected;
+  syncSnowControls();
   const tracks = selected === 'christmas' ? naviesdadSiteTracks : countdownTracks;
   if (siteMusicTracks !== tracks) {
     const wasPlaying = !siteMusicAudio.paused && !siteMusicInterruptedByNavyAudio;
@@ -1629,7 +1698,7 @@ function addNaviesdadSnowCaps(container) {
     function settle(now) {
       const goal = now - lastBrush < 150 ? 1 : 0;
       amount += (goal - amount) * (goal ? .33 : .12);
-      if (!goal && amount < .01) {
+      if (snowPreference === 'off' || (!goal && amount < .01)) {
         amount = frame = 0;
         drawRidge(ridge);
         return;
@@ -1743,8 +1812,10 @@ function animateNaviesdadGarland(card, garland, cable) {
     previousTime = time;
     speed = (speed + (target - position) * .09 * step) * Math.pow(.79, step);
     position += speed * step;
-    if (snowMotionPreference.matches || (Math.abs(target - position) < .002 && Math.abs(speed) < .002)) {
-      position = snowMotionPreference.matches ? 0 : target;
+    const still = snowPreference === 'off' || snowMotionPreference.matches;
+    if (still || (Math.abs(target - position) < .002 && Math.abs(speed) < .002)) {
+      if (still) target = 0;
+      position = target;
       speed = previousTime = frame = 0;
       draw();
       return;
@@ -1754,14 +1825,14 @@ function animateNaviesdadGarland(card, garland, cable) {
   }
 
   function bend(next) {
-    if (next === target) return;
+    if (snowPreference === 'off' || next === target) return;
     target = next;
     if (!frame) frame = requestAnimationFrame(tick);
   }
 
   draw();
   card.addEventListener('pointermove', (event) => {
-    if (event.pointerType === 'touch' || snowMotionPreference.matches || !garland.getClientRects().length) return;
+    if (event.pointerType === 'touch' || snowPreference === 'off' || snowMotionPreference.matches || !garland.getClientRects().length) return;
     const bounds = garland.getBoundingClientRect();
     const y = event.clientY - bounds.top;
     bend(y >= 0 && y <= bounds.height + 8
@@ -1808,7 +1879,7 @@ function scatterNaviesdadSnow(card, x) {
   }
 }
 function brushNaviesdadSnow(event) {
-  if (document.documentElement.dataset.season !== 'christmas' || snowMotionPreference.matches
+  if (snowPreference === 'off' || document.documentElement.dataset.season !== 'christmas' || snowMotionPreference.matches
     || document.body.classList.contains('live-watching')) return;
   const card = event.target.closest('.naviesdad-snow-card');
   if (card !== touchedSnowCard) {
@@ -1938,6 +2009,7 @@ function setLanguage(language, persist = false) {
   setCountdownVolumeLabel();
   if (countdownEvent) applyCountdownEvent(countdownEvent, countdownEventTranslations);
   renderCountdownWelcomeText();
+  syncSnowControls();
   updateSiteMusicUI();
   syncCalendar(language);
   if (document.querySelector('#account-dialog')) updateAccountUI();
@@ -2333,6 +2405,9 @@ window.naviesSetIdleTimeout = (hours) => {
 };
 
 function updateAccountTriggers(member = validNavyMember(), animate = false) {
+  document.querySelectorAll('nav [data-route="musync"]').forEach(link => {
+    link.hidden = !member;
+  });
   document.querySelectorAll('.account-trigger').forEach((trigger) => {
     const guest = trigger.querySelector('.account-guest');
     const avatar = trigger.querySelector('.account-avatar');

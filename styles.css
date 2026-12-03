@@ -920,3 +920,96 @@ body.admin-mode .account-avatar { box-shadow:0 0 0 3px color-mix(in srgb,var(--a
 
 .musync-track.is-pending { opacity:.74; }
 .musync-pending-label { color:#b9cbd4; font-size:10px; white-space:nowrap; }
+
+:root[data-season="christmas"][data-snow-disabled] body:not(.live-watching)::before { content:none; animation:none; }
+:root[data-snow-disabled] :is(.naviesdad-card-flakes, .naviesdad-snow-puff) { display:none !important; }
+:root[data-snow-disabled] .naviesdad-snow-cap { mask-image:none; transition:none; }
+:root[data-snow-disabled] .naviesdad-garland,
+:root[data-season="christmas"][data-snow-disabled] body:not(.live-watching)::after { animation:none; }
+
+.naviesdad-snow-trigger[hidden],.naviesdad-snow-notice[hidden],
+html:is(.countdown-entry,.countdown-opening,.countdown-exiting,.site-returning) .naviesdad-snow-notice,
+body.live-watching .naviesdad-snow-notice { display:none; }
+.naviesdad-snow-trigger,.naviesdad-snow-notice button {
+  color:var(--ink-deep);
+  background:#fff;
+  border:1px solid var(--line);
+  cursor:pointer;
+  font:650 12px "DM Sans",sans-serif;
+}
+.naviesdad-snow-trigger {
+  position:relative;
+  flex:none;
+  width:30px;
+  height:30px;
+  display:grid;
+  place-items:center;
+  padding:0;
+  border-radius:50%;
+  font-size:16px;
+}
+.naviesdad-snow-trigger:hover { border-color:var(--accent); }
+body:is(.route-media,.route-musync) .naviesdad-snow-trigger {
+  color:#fff;
+  background:#243b56;
+  border-color:#879eae;
+}
+body:is(.route-media,.route-musync) .naviesdad-snow-trigger:hover {
+  background:#304d69;
+  border-color:var(--accent);
+}
+body:is(.route-media,.route-musync) .naviesdad-snow-trigger::after {
+  background:#ff8b9b;
+}
+
+.naviesdad-snow-trigger::after {
+  content:"";
+  position:absolute;
+  width:17px;
+  height:2px;
+  border-radius:2px;
+  background:#bc3048;
+  transform:rotate(-45deg) scaleX(0);
+  transition:transform .18s ease;
+}
+:root[data-snow-disabled] .naviesdad-snow-trigger::after { transform:rotate(-45deg) scaleX(1); }
+.naviesdad-snow-notice {
+  position:fixed;
+  z-index:75;
+  right:max(14px,env(safe-area-inset-right));
+  bottom:max(14px,env(safe-area-inset-bottom));
+  width:min(340px,calc(100% - 28px));
+  padding:15px;
+  border:1px solid var(--line);
+  border-radius:17px;
+  background:#fffafa;
+  color:var(--ink-deep);
+  box-shadow:0 12px 34px #0d2a433d;
+  font-size:13px;
+}
+.route-musync .naviesdad-snow-notice { bottom:max(142px,calc(env(safe-area-inset-bottom) + 132px)); }
+.naviesdad-snow-notice p { margin:5px 0 11px; }
+.naviesdad-snow-notice > div { display:flex; flex-wrap:wrap; gap:7px; }
+.naviesdad-snow-notice button { padding:7px 10px; border-radius:9px; }
+.naviesdad-snow-notice button[data-snow-keep] { color:#fff; background:var(--ink); }
+.naviesdad-season-pair { display:flex; align-items:center; justify-content:center; min-width:0; }
+.naviesdad-snow-slot {
+  display:flex;
+  align-items:center;
+  flex:none;
+  width:0;
+  overflow:hidden;
+  opacity:0;
+  transform:translateX(-5px);
+  transition:width .32s cubic-bezier(.22,1,.36,1), opacity .24s ease, transform .32s ease;
+}
+:root[data-season="christmas"] .naviesdad-snow-slot {
+  width:36px;
+  opacity:1;
+  transform:none;
+}
+.naviesdad-snow-slot > .naviesdad-snow-trigger { margin-inline-start:4px; }
+.naviesdad-snow-trigger:focus-visible { outline:2px solid var(--accent-disc); outline-offset:-2px; }
+@media (max-width:900px) {
+  .naviesdad-season-pair { grid-column:1 / -1; }
+}
