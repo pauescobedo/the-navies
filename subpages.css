@@ -611,9 +611,64 @@ body.route-space footer { background:linear-gradient(180deg,#eef3f4 0%,color-mix
 .editor-concert-hours { display:grid; min-width:0; gap:8px; }
 .editor-concert-hours input { width:100%; min-width:0; }
 
-.editor-user-row.editor-nva-user { grid-template-columns:minmax(0,1.3fr) minmax(0,1.5fr) auto; align-items:start; }
+.editor-user-row.editor-nva-user { grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto; align-items:start; }
 .editor-nva-identity { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 8px; align-items:end; min-width:0; }
 .editor-nva-identity button { min-height:40px; padding:0 10px; border:1px solid var(--line); border-radius:10px; background:white; color:var(--ink); cursor:pointer; }
 .editor-nva-identity small { grid-column:1 / -1; overflow-wrap:anywhere; }
 .musync-login-gate [hidden] { display:none !important; }
 @media (max-width:900px) { .editor-user-row.editor-nva-user { grid-template-columns:minmax(0,1fr); } }
+
+.editor-account-details { display:grid; min-width:0; gap:9px; }
+.editor-account-type { font-size:12px; }
+.editor-local-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.editor-account-link { padding-top:7px; border-top:1px solid var(--line); }
+.editor-account-link summary { cursor:pointer; font-size:12px; font-weight:650; }
+.editor-account-link[open] .editor-nva-identity { margin-top:8px; }
+.editor-nva-identity button[hidden] { display:none; }
+.editor-account-details input[readonly] { background:#f2f5f6; }
+
+.editor-linked-account { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; }
+.editor-linked-handle { overflow-wrap:anywhere; font-size:12px; }
+.editor-unlink-account { flex:none; padding:6px 9px; border:1px solid var(--line); border-radius:9px; background:white; color:var(--ink); cursor:pointer; font:inherit; font-size:11px; }
+.editor-unlink-account:is(:hover,[aria-expanded="true"]) { border-color:var(--accent); }
+.editor-account-details > [hidden] { display:none !important; }
+@media (max-width:520px) { .editor-local-fields { grid-template-columns:repeat(2,minmax(0,1fr)); } .editor-local-fields > :last-child { grid-column:1 / -1; } }
+
+.editor-user-row > .editor-user-actions {
+  grid-column:auto;
+  align-self:stretch;
+  display:grid;
+  grid-template-columns:repeat(2,26px);
+  align-content:center;
+  gap:4px;
+  min-width:0;
+  padding-inline-start:8px;
+  border-inline-start:1px solid var(--line);
+}
+.editor-user-actions > button { width:26px; min-width:0; height:27px; padding:0; }
+.editor-user-actions > [data-editor-action="remove"] { grid-column:1 / -1; width:100%; }
+.editor-nva-user .editor-user-access { min-width:0; grid-template-columns:repeat(5,minmax(0,1fr)); align-self:center; }
+@media (min-width:901px) {
+  .editor-user-row.editor-nva-user { grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto; align-items:center; }
+}
+@media (max-width:900px) {
+  .editor-user-row.editor-nva-user { grid-template-columns:minmax(0,1fr) auto; }
+  .editor-nva-user > .editor-user-access { grid-column:1; grid-row:2; grid-template-columns:repeat(auto-fit,minmax(66px,1fr)); }
+  .editor-nva-user > .editor-user-actions { grid-column:2; grid-row:1 / span 2; }
+}
+
+.editor-nva-user .editor-account-details { align-self:center; gap:7px; }
+.editor-nva-user .editor-local-fields { align-items:end; }
+.editor-nva-user .editor-local-fields label > span { min-height:2.4em; display:flex; align-items:flex-end; }
+.editor-nva-user .editor-local-fields input { min-width:0; width:100%; min-height:40px; }
+.editor-nva-user .editor-linked-account { min-height:40px; }
+.editor-nva-user .editor-user-access span { justify-content:center; text-align:center; }
+.editor-user-row > .editor-user-actions { justify-content:center; justify-self:stretch; }
+.editor-user-actions > button { display:grid; place-items:center; line-height:1; }
+@media (min-width:901px) {
+  .editor-nva-user .editor-local-fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .editor-user-row.editor-nva-user { column-gap:12px; }
+}
+@media (max-width:900px) {
+  .editor-nva-user > .editor-user-access { align-self:start; }
+}

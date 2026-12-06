@@ -1713,12 +1713,42 @@ const nvaEditorCopy = ({
   it:['Nome utente del conto NVA','Verifica','Conto attivo trovato','Conto NVA attivo non trovato','Impossibile verificare il conto NVA.','Controlla i nomi utente NVA e i collegamenti duplicati.']
 })[portalLanguage];
 
+const accountTypeCopy = ({
+  es:['Cuenta Navy local','Cuenta NVA vinculada','Vincular Cuenta NVA','Contraseña gestionada en NVA Play Studio','Introduce una contraseña de entre 4 y 100 caracteres para la cuenta local.'],
+  ca:['Compte Navy local','Compte NVA vinculat','Vincula un compte NVA','Contrasenya gestionada a NVA Play Studio','Introdueix una contrasenya de 4 a 100 caràcters per al compte local.'],
+  en:['Local Navy account','Linked NVA account','Link an NVA account','Password managed in NVA Play Studio','Enter a password of 4 to 100 characters for the local account.'],
+  fr:['Compte Navy local','Compte NVA lié','Associer un compte NVA','Mot de passe géré dans NVA Play Studio','Saisissez un mot de passe de 4 à 100 caractères pour le compte local.'],
+  it:['Conto Navy locale','Conto NVA collegato','Collega un conto NVA','Password gestita in NVA Play Studio','Inserisci una password da 4 a 100 caratteri per il conto locale.']
+})[portalLanguage];
+
+const unlinkAccountCopy = ({
+  es:['Desvincular','Cancelar desvinculación','Contraseña local nueva'],
+  ca:['Desvincula','Cancel·la la desvinculació','Contrasenya local nova'],
+  en:['Unlink','Cancel unlinking','New local password'],
+  fr:['Dissocier','Annuler la dissociation','Nouveau mot de passe local'],
+  it:['Scollega','Annulla scollegamento','Nuova password locale']
+})[portalLanguage];
+
+const confirmLinkCopy = ({
+  es:'Cuenta verificada. Pulsa Guardar para vincularla.',
+  ca:'Compte verificat. Prem Desar per vincular-lo.',
+  en:'Account verified. Select Save to link it.',
+  fr:'Compte vérifié. Cliquez sur Enregistrer pour le lier.',
+  it:'Conto verificato. Seleziona Salva per collegarlo.'
+})[portalLanguage];
+
 function userEditorRow(user = {}) {
   const row = document.createElement('div');
   row.className = 'editor-row editor-user-row';
   if (editorNvaEnabled) {
     row.dataset.navyUsername = user.username || '';
     row.classList.add('editor-nva-user');
+    const card = document.createElement('div');
+    card.className = 'editor-account-details';
+    const heading = document.createElement('strong');
+    heading.className = 'editor-account-type';
+    heading.textContent = user.nvaUsername ? accountTypeCopy[1] : accountTypeCopy[0];
+    card.append(heading);
     const accountField = field(nvaEditorCopy[0], 'nvaUsername', user.nvaUsername || '', 'text', { maxlength:'40', autocapitalize:'none', placeholder:user.username || '' });
     const check = document.createElement('button');
     check.type = 'button';
@@ -1737,7 +1767,7 @@ function userEditorRow(user = {}) {
         const response = await fetch(`${portalApiUrl}/users/lookup?username=${encodeURIComponent(username)}`, {headers:{Authorization:`Bearer ${session.token}`}});
         const data = await response.json();
         if (input.value.trim().toLowerCase() !== username) return;
-        feedback.textContent = response.ok ? `${nvaEditorCopy[2]} · ${data.name}`
+        feedback.textContent = response.ok ? `${data.name} · ${confirmLinkCopy}`
           : response.status === 404 ? nvaEditorCopy[3] : nvaEditorCopy[4];
       } catch (_) { feedback.textContent = nvaEditorCopy[4]; }
       finally { check.disabled = false; }
@@ -1745,7 +1775,56 @@ function userEditorRow(user = {}) {
     const identity = document.createElement('div');
     identity.className = 'editor-nva-identity';
     identity.append(accountField, check, feedback);
-    row.append(identity);
+    if (user.nvaUsername) {
+      input.type = 'hidden';
+      card.append(input);
+      const account = document.createElement('span');
+      account.className = 'editor-linked-handle';
+      account.textContent = user.name ? `${user.nvaUsername} · ${user.name}` : user.nvaUsername;
+      account.title = accountTypeCopy[3];
+      const unlink = document.createElement('button');
+      unlink.type = 'button';
+      unlink.className = 'editor-unlink-account';
+      unlink.textContent = unlinkAccountCopy[0];
+      unlink.setAttribute('aria-expanded', 'false');
+      const password = field(unlinkAccountCopy[2], 'password', '', 'password', { minlength:'4', maxlength:'100', autocomplete:'new-password' });
+      const passwordInput = password.querySelector('input');
+      password.hidden = true;
+      passwordInput.disabled = true;
+      unlink.addEventListener('click', () => {
+        const pending = row.dataset.unlink !== 'true';
+        row.dataset.unlink = String(pending);
+        input.value = pending ? '' : user.nvaUsername;
+        password.hidden = !pending;
+        passwordInput.disabled = !pending;
+        passwordInput.value = '';
+        unlink.textContent = unlinkAccountCopy[pending ? 1 : 0];
+        unlink.setAttribute('aria-expanded', String(pending));
+        if (pending) passwordInput.focus();
+        refreshEditorDirty();
+      });
+      const line = document.createElement('div');
+      line.className = 'editor-linked-account';
+      line.append(account, unlink);
+      card.append(line, password);
+    } else {
+      const local = document.createElement('div');
+      local.className = 'editor-local-fields';
+      const username = field(editorText.username, 'localUsername', user.username || '', 'text', { maxlength:'40', autocapitalize:'none' });
+      username.querySelector('input').readOnly = Boolean(user.username);
+      const password = field(editorText.newPassword, 'password', '', 'password', { maxlength:'100', autocomplete:'new-password' });
+      local.append(username,field(editorText.displayName, 'name', user.name || '', 'text', { maxlength:'80' }),password);
+      const details = document.createElement('details');
+      details.className = 'editor-account-link';
+      const summary = document.createElement('summary');
+      summary.textContent = accountTypeCopy[2];
+      details.append(summary, identity);
+      input.addEventListener('input', () => {
+        password.querySelector('input').disabled = Boolean(input.value.trim());
+      });
+      card.append(local,details);
+    }
+    row.append(card);
   } else {
     const passwordField = field(editorText.newPassword, 'password', '', 'password', { maxlength:'100', placeholder:user.username ? '••••••••' : '' });
     passwordField.classList.add('editor-password-field');
@@ -1767,7 +1846,10 @@ function userEditorRow(user = {}) {
     const text = document.createElement('span'); text.textContent = compactAccessLabels[value]; text.title = label;
     option.append(input, text); permissions.append(option);
   });
-  row.append(permissions, rowActions('user'));
+  const actions = rowActions('user');
+  actions.classList.add('editor-user-actions');
+  if (user.nvaUsername) actions.querySelector('[data-editor-action="remove"]')?.remove();
+  row.append(permissions, actions);
   return row;
 }
 
@@ -1795,7 +1877,11 @@ function sortEditorUsers(users) {
 function usersFromEditor() {
   if (editorNvaEnabled) return [...contentEditor.querySelectorAll('.editor-user-row')].map(row => ({
     username:row.dataset.navyUsername,
+    unlink:row.dataset.unlink === 'true',
     nvaUsername:row.querySelector('[name="nvaUsername"]').value.trim().toLowerCase(),
+    localUsername:row.querySelector('[name="localUsername"]')?.value.trim() || '',
+    name:row.querySelector('[name="name"]')?.value.trim() || '',
+    password:row.querySelector('[name="password"]:not(:disabled)')?.value || '',
     access:[...row.querySelectorAll('[name="access"]:checked')].map(input => input.value)
   }));
   return [...contentEditor.querySelectorAll('.editor-user-row')].map((row, index) => ({
@@ -2645,7 +2731,9 @@ async function saveEditorChanges(translateBeforeSave = false) {
     });
     const usersResult = await usersResponse.json().catch(() => ({}));
     if (!usersResponse.ok) throw new Error(usersResult.error || 'users_failed');
+    editorNvaEnabled = usersResult.nvaEnabled === true;
     editorUsers = sortEditorUsers(usersResult.users || []);
+    contentEditor.querySelector('[data-editor-list="users"]').replaceChildren(...editorUsers.map(userEditorRow));
     const currentUser = editorUsers.find((user) => user.username === window.naviesCurrentMember?.());
     if (currentUser) {
       try {
@@ -2672,6 +2760,7 @@ async function saveEditorChanges(translateBeforeSave = false) {
     })[portalLanguage];
     setEditorStatus(error.message === 'invalid_session' ? editorText.expiredAgain
       : error.message === 'worker_update_required' ? workerUpdate
+      : error.message === 'password_required' ? accountTypeCopy[4]
       : ['nva_account_not_found','nva_account_already_linked'].includes(error.message) ? nvaEditorCopy[5] : editorText.saveError);
     return false;
   } finally {
