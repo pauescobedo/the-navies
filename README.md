@@ -8,7 +8,7 @@ Esta es la web oficial de **The Navies**.
 
 El punto de encuentro con la banda. Aquí puedes descubrir nuestro sonido, conocer la formación, consultar los próximos conciertos y contactar con The Navies.
 
-## NVA Live
+## Navies Live
 
 Nuestro espacio audiovisual. Próximamente reunirá actuaciones y momentos de nuestros conciertos para volver a vivir la música desde cualquier lugar.
 

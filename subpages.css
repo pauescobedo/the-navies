@@ -480,10 +480,10 @@ body.route-media.admin-mode .account-avatar,body.route-musync.admin-mode .accoun
 }
 
 [data-page-view][hidden] { display:none!important; }
-html:is([data-route="nva-live"], [data-route="musync"]) { background:#173c5b; }
+html:is([data-route="navies-live"], [data-route="musync"]) { background:#173c5b; }
 html[data-route="espacio-navy"] { background:#eef3f4; }
 body.route-media { color:#f6f8f9; }
-body.route-media #page-nva-live { background:transparent; }
+body.route-media #page-navies-live { background:transparent; }
 body.route-media .site-header { color:white; background:transparent; border-color:transparent; }
 body.route-media .site-header.header-scrolled { background:rgba(18,52,75,.94); border-bottom-color:rgba(255,255,255,.14); }
 body.route-media .brand span { color:var(--lime); }
@@ -516,10 +516,10 @@ body.route-space footer { background:linear-gradient(180deg,#eef3f4 0%,color-mix
   body.route-media .site-header .brand { color:white!important; }
   body.route-media #main-nav::after,
   body.route-media .mobile-nav-overlay::after { color:rgba(255,255,255,.62); }
-  body.route-media #page-nva-live,
-  body.route-media #page-nva-live h1,
-  body.route-media #page-nva-live p,
-  body.route-media #page-nva-live .eyebrow { color:white!important; }
+  body.route-media #page-navies-live,
+  body.route-media #page-navies-live h1,
+  body.route-media #page-navies-live p,
+  body.route-media #page-navies-live .eyebrow { color:white!important; }
   body.route-musync #main-nav,body.route-musync .mobile-nav-overlay { color:white; background:#0d2a43; }
   body.route-musync #main-nav > a,body.route-musync .mobile-nav-overlay > a,body.route-musync .site-header .brand { color:white!important; }
 }

@@ -51,7 +51,7 @@ let revealObserver = null;
 let localizedSpaceTitle = 'Espacio Navy';
 const routeDetails = {
   home: { hash:'#inicio', title:'The Navies' },
-  'nva-live': { hash:'#nva-live', title:'NVA Live' },
+  'navies-live': { hash:'#navies-live', title:'Navies Live' },
   'espacio-navy': { hash:'#navy', title:'Espacio Navy' },
   musync: { hash:'#musync', title:'Musync' }
 };
@@ -716,12 +716,9 @@ if (countdownLanding) {
 }
 
 function routeFromHash() {
-  if (/^#navies-live(?:\/|$)/.test(location.hash)) {
-    history.replaceState(history.state, '', location.hash.replace('#navies-live', '#nva-live'));
-  }
-  if (location.hash === '#nva-live') return 'nva-live';
+  if (location.hash === '#navies-live') return 'navies-live';
   if (location.hash === '#musync') return 'musync';
-  if (location.hash.startsWith('#nva-live/')) return 'nva-live';
+  if (location.hash.startsWith('#navies-live/')) return 'navies-live';
   if (location.hash === '#navy' || location.hash === '#espacio-navy' || location.hash === '#edicion' || location.hash === '#edicion-del-sitio') return 'espacio-navy';
   return 'home';
 }
@@ -757,7 +754,7 @@ function showPage(route, updateHistory = true, editorLinkActive = false) {
     link.classList.toggle('active', !editorLinkActive && link.dataset.route === selectedRoute);
   });
   navigation.querySelector('.content-editor-trigger')?.classList.toggle('active', editorLinkActive);
-  document.body.classList.toggle('route-media', selectedRoute === 'nva-live');
+  document.body.classList.toggle('route-media', selectedRoute === 'navies-live');
   document.body.classList.toggle('route-space', selectedRoute === 'espacio-navy');
   document.body.classList.toggle('route-musync', selectedRoute === 'musync');
   const headerBrand = document.querySelector('.site-header .brand');
@@ -1923,11 +1920,11 @@ window.naviesRefreshFavicon = () => setSeason(document.documentElement.dataset.s
 setSeason(window.__naviesInitialSeason || 'christmas', false);
 requestAnimationFrame(() => document.documentElement.classList.add('theme-ready'));
 seasonControl.querySelectorAll('.season-option').forEach((button) => button.addEventListener('click', () => setSeason(button.dataset.season)));
-Object.assign(translations.es, { navVideos:'NVA Live', time:'13:00h', tvSoonTitle:'Estamos afinando<br><em>la pantalla.</em>', tvSoonCopy:'Próximamente publicaremos aquí los primeros vídeos de The Navies.' });
-Object.assign(translations.ca, { navVideos:'NVA Live', time:'13:00h', tvSoonTitle:'Estem afinant<br><em>la pantalla.</em>', tvSoonCopy:'Aviat publicarem aquí els primers vídeos de The Navies.' });
-Object.assign(translations.en, { navVideos:'NVA Live', time:'13:00h', tvSoonTitle:'We’re tuning<br><em>the screen.</em>', tvSoonCopy:'The first videos from The Navies will be here soon.' });
-Object.assign(translations.it, { navVideos:'NVA Live', time:'13:00h', tvSoonTitle:'Stiamo accordando<br><em>lo schermo.</em>', tvSoonCopy:'Presto pubblicheremo qui i primi video dei The Navies.' });
-Object.assign(translations.fr, { navVideos:'NVA Live', time:'13:00h', tvSoonTitle:'Nous accordons<br><em>l’écran.</em>', tvSoonCopy:'Les premières vidéos de The Navies seront bientôt disponibles ici.' });
+Object.assign(translations.es, { navVideos:'Navies Live', time:'13:00h', tvSoonTitle:'Estamos afinando<br><em>la pantalla.</em>', tvSoonCopy:'Próximamente publicaremos aquí los primeros vídeos de The Navies.' });
+Object.assign(translations.ca, { navVideos:'Navies Live', time:'13:00h', tvSoonTitle:'Estem afinant<br><em>la pantalla.</em>', tvSoonCopy:'Aviat publicarem aquí els primers vídeos de The Navies.' });
+Object.assign(translations.en, { navVideos:'Navies Live', time:'13:00h', tvSoonTitle:'We’re tuning<br><em>the screen.</em>', tvSoonCopy:'The first videos from The Navies will be here soon.' });
+Object.assign(translations.it, { navVideos:'Navies Live', time:'13:00h', tvSoonTitle:'Stiamo accordando<br><em>lo schermo.</em>', tvSoonCopy:'Presto pubblicheremo qui i primi video dei The Navies.' });
+Object.assign(translations.fr, { navVideos:'Navies Live', time:'13:00h', tvSoonTitle:'Nous accordons<br><em>l’écran.</em>', tvSoonCopy:'Les premières vidéos de The Navies seront bientôt disponibles ici.' });
 Object.values(translations).forEach((copy) => {
   copy.time = '14:00h';
   copy.countdownEventTime = '14:00';
