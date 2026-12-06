@@ -1149,12 +1149,21 @@
     viewportMeta.content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
     viewportResetTimer=setTimeout(()=>{viewportMeta.content=defaultViewport;},180);
   }
+  const noMusyncAccess = ({
+    es:'Esta Cuenta NVA no tiene acceso a Musync.', ca:'Aquest compte NVA no té accés a Musync.',
+    en:'This NVA account does not have access to Musync.', fr:'Ce compte NVA n’a pas accès à Musync.',
+    it:'Questo conto NVA non ha accesso a Musync.'
+  })[language];
   function syncAccess(){
     state=loadState();restoreUi();volume.value=String(Number.isFinite(Number(state.volume))?state.volume:1);setAudioLevel(audio, Number(volume.value));$('[data-ms-full-volume]').value=volume.value;paintRange(volume,Number(state.volume));paintRange($('[data-ms-full-volume]'),Number(state.volume));
-    const loggedIn=Boolean(window.naviesCurrentMember?.());
+    const loggedIn=Boolean(window.naviesCurrentMember?.() && window.naviesCanAccessMusync?.());
     if(!loggedIn){if(!audio.paused)audio.pause();audio.currentTime=0;current=-1;}
     if(loggedIn)restoreSavedTrack();
-    $('[data-ms-app]').hidden=!loggedIn;$('.musync-login-gate').hidden=loggedIn;render();
+    const gate = $('.musync-login-gate');
+    const denied = !loggedIn && Boolean(window.naviesCurrentMember?.());
+    gate.querySelector('form > p').textContent = denied ? noMusyncAccess : copy.loginCopy;
+    for (const control of gate.querySelectorAll('label, button')) control.hidden = denied;
+    $('[data-ms-app]').hidden=!loggedIn;gate.hidden=loggedIn;render();
     if (loggedIn) loadRemoteState();
   }
   $('.musync-login-gate form').addEventListener('submit',async event=>{

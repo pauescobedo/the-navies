@@ -1704,24 +1704,66 @@ function socialEditorRow(social = {}) {
   return row;
 }
 
+let editorNvaEnabled = false;
+const nvaEditorCopy = ({
+  es:['Usuario de Cuenta NVA','Comprobar','Cuenta activa encontrada','Cuenta NVA activa no encontrada','No se pudo comprobar la cuenta NVA.','Revisa los nombres de Cuenta NVA y comprueba que no estén vinculados dos veces.'],
+  ca:['Usuari del compte NVA','Comprova','Compte actiu trobat','Compte NVA actiu no trobat','No s’ha pogut comprovar el compte NVA.','Revisa els usuaris NVA i comprova que no estiguin vinculats dues vegades.'],
+  en:['NVA account username','Check','Active account found','Active NVA account not found','Could not check the NVA account.','Check the NVA usernames and make sure each account is linked only once.'],
+  fr:['Identifiant du compte NVA','Vérifier','Compte actif trouvé','Compte NVA actif introuvable','Impossible de vérifier le compte NVA.','Vérifiez les identifiants NVA et les doublons.'],
+  it:['Nome utente del conto NVA','Verifica','Conto attivo trovato','Conto NVA attivo non trovato','Impossibile verificare il conto NVA.','Controlla i nomi utente NVA e i collegamenti duplicati.']
+})[portalLanguage];
+
 function userEditorRow(user = {}) {
   const row = document.createElement('div');
   row.className = 'editor-row editor-user-row';
-  const passwordField = field(editorText.newPassword, 'password', '', 'password', { maxlength:'100', placeholder:user.username ? '••••••••' : '' });
-  passwordField.classList.add('editor-password-field');
-  const reveal = document.createElement('button');
-  reveal.type = 'button'; reveal.className = 'editor-password-toggle'; reveal.dataset.passwordToggle = ''; reveal.setAttribute('aria-label', 'Mostrar u ocultar contraseña');
-  reveal.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Zm9.5 3.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/></svg>';
-  passwordField.append(reveal);
-  row.append(field(editorText.username, 'username', user.username, 'text', { maxlength:'40', required:'', autocapitalize:'none' }), field(editorText.displayName, 'name', user.name, 'text', { maxlength:'80', required:'' }), passwordField);
+  if (editorNvaEnabled) {
+    row.dataset.navyUsername = user.username || '';
+    row.classList.add('editor-nva-user');
+    const accountField = field(nvaEditorCopy[0], 'nvaUsername', user.nvaUsername || '', 'text', { maxlength:'40', autocapitalize:'none', placeholder:user.username || '' });
+    const check = document.createElement('button');
+    check.type = 'button';
+    check.textContent = nvaEditorCopy[1];
+    const feedback = document.createElement('small');
+    feedback.textContent = user.name && user.nvaUsername ? user.name : user.username || '';
+    feedback.setAttribute('aria-live','polite');
+    const input = accountField.querySelector('input');
+    input.addEventListener('input', () => { feedback.textContent = ''; });
+    check.addEventListener('click', async () => {
+      const session = contentSession();
+      if (!session) { feedback.textContent = editorText.expired; return; }
+      const username = input.value.trim().toLowerCase();
+      check.disabled = true;
+      try {
+        const response = await fetch(`${portalApiUrl}/users/lookup?username=${encodeURIComponent(username)}`, {headers:{Authorization:`Bearer ${session.token}`}});
+        const data = await response.json();
+        if (input.value.trim().toLowerCase() !== username) return;
+        feedback.textContent = response.ok ? `${nvaEditorCopy[2]} · ${data.name}`
+          : response.status === 404 ? nvaEditorCopy[3] : nvaEditorCopy[4];
+      } catch (_) { feedback.textContent = nvaEditorCopy[4]; }
+      finally { check.disabled = false; }
+    });
+    const identity = document.createElement('div');
+    identity.className = 'editor-nva-identity';
+    identity.append(accountField, check, feedback);
+    row.append(identity);
+  } else {
+    const passwordField = field(editorText.newPassword, 'password', '', 'password', { maxlength:'100', placeholder:user.username ? '••••••••' : '' });
+    passwordField.classList.add('editor-password-field');
+    const reveal = document.createElement('button');
+    reveal.type = 'button'; reveal.className = 'editor-password-toggle'; reveal.dataset.passwordToggle = ''; reveal.setAttribute('aria-label', 'Mostrar u ocultar contraseña');
+    reveal.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Zm9.5 3.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/></svg>';
+    passwordField.append(reveal);
+    row.append(field(editorText.username, 'username', user.username, 'text', { maxlength:'40', required:'', autocapitalize:'none' }), field(editorText.displayName, 'name', user.name, 'text', { maxlength:'80', required:'' }), passwordField);
+  }
   const permissions = document.createElement('div');
   permissions.className = 'editor-user-access';
   const compactAccessLabels = { 'the-navies':'Navies', 'cor-band':'Cor-Band', strings:portalLanguage === 'ca' ? 'Cordes' : portalLanguage === 'en' ? 'Strings' : portalLanguage === 'fr' ? 'Cordes' : portalLanguage === 'it' ? 'Archi' : 'Cuerdas' };
   compactAccessLabels.naviesdad = 'Naviesdad';
-  [['the-navies',editorText.accessNavies],['cor-band',editorText.accessCorBand],['strings',editorText.accessStrings],['naviesdad','Naviesdad']].forEach(([value, label]) => {
+  compactAccessLabels.musync = 'Musync';
+  [['the-navies',editorText.accessNavies],['cor-band',editorText.accessCorBand],['strings',editorText.accessStrings],['naviesdad','Naviesdad'], ...(editorNvaEnabled ? [['musync','Musync']] : [])].forEach(([value, label]) => {
     const option = document.createElement('label');
     const input = document.createElement('input');
-    input.type = 'checkbox'; input.name = 'access'; input.value = value; input.checked = user.access?.includes(value);
+    input.type = 'checkbox'; input.name = 'access'; input.value = value; input.checked = user.access?.includes(value) || (value === 'musync' && Boolean(user.username && !user.nvaUsername));
     const text = document.createElement('span'); text.textContent = compactAccessLabels[value]; text.title = label;
     option.append(input, text); permissions.append(option);
   });
@@ -1736,6 +1778,7 @@ async function loadEditorUsers() {
     const response = await fetch(`${portalApiUrl}/users`, { headers:{ Authorization:`Bearer ${session.token}` } });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || 'users_failed');
+    editorNvaEnabled = result.nvaEnabled === true;
     editorUsers = sortEditorUsers(result.users || []);
     return true;
   } catch (_) { setEditorStatus(editorText.loadError); return false; }
@@ -1750,6 +1793,11 @@ function sortEditorUsers(users) {
 }
 
 function usersFromEditor() {
+  if (editorNvaEnabled) return [...contentEditor.querySelectorAll('.editor-user-row')].map(row => ({
+    username:row.dataset.navyUsername,
+    nvaUsername:row.querySelector('[name="nvaUsername"]').value.trim().toLowerCase(),
+    access:[...row.querySelectorAll('[name="access"]:checked')].map(input => input.value)
+  }));
   return [...contentEditor.querySelectorAll('.editor-user-row')].map((row, index) => ({
     username:row.querySelector('[name="username"]').value.trim().toLowerCase(),
     name:row.querySelector('[name="name"]').value.trim(),
@@ -2623,7 +2671,8 @@ async function saveEditorChanges(translateBeforeSave = false) {
       it:'Aggiorna il Worker Cloudflare per salvare le impostazioni del conto alla rovescia.'
     })[portalLanguage];
     setEditorStatus(error.message === 'invalid_session' ? editorText.expiredAgain
-      : error.message === 'worker_update_required' ? workerUpdate : editorText.saveError);
+      : error.message === 'worker_update_required' ? workerUpdate
+      : ['nva_account_not_found','nva_account_already_linked'].includes(error.message) ? nvaEditorCopy[5] : editorText.saveError);
     return false;
   } finally {
     saveButtons.forEach((button) => { button.disabled = false; });

@@ -2334,6 +2334,10 @@ function validNavyMember() {
 function memberAuth() { try { return JSON.parse(localStorage.getItem('navies-member-auth')) || null; } catch (_) { return null; } }
 window.naviesCurrentMember = validNavyMember;
 window.naviesMemberAccess = () => memberAuth()?.member?.access || [];
+window.naviesCanAccessMusync = () => {
+  const member = memberAuth()?.member;
+  return Boolean(member && (!member.nvaLinked || member.access?.includes('musync')));
+};
 let memberRefreshPending = null;
 window.naviesRefreshMember = () => {
   if (memberRefreshPending) return memberRefreshPending;
@@ -2342,14 +2346,17 @@ window.naviesRefreshMember = () => {
   memberRefreshPending = (async () => {
     try {
       const response = await fetch(`${String(window.NAVIES_ADMIN_API_URL || '').replace(/\/$/,'')}/member-session`, {cache:'no-store',headers:{Authorization:`Bearer ${auth.token}`}});
-      if (!response.ok) return false;
+      if (!response.ok) {
+        if (response.status === 401 && memberAuth()?.token === auth.token) window.naviesLogout?.();
+        return false;
+      }
       const result = await response.json();
       if (!result.member || memberAuth()?.token !== auth.token) return false;
       const currentMember = memberAuth()?.member;
       const refreshedMember = result.member;
       const currentAccess = [...(currentMember?.access || [])].sort();
       const refreshedAccess = [...(refreshedMember.access || [])].sort();
-      const memberChanged = currentMember?.username !== refreshedMember.username
+      const memberChanged = currentMember?.nvaLinked !== refreshedMember.nvaLinked || currentMember?.username !== refreshedMember.username
         || currentMember?.name !== refreshedMember.name
         || JSON.stringify(currentAccess) !== JSON.stringify(refreshedAccess);
       localStorage.setItem('navies-member-auth',JSON.stringify(result));
@@ -2403,7 +2410,7 @@ window.naviesSetIdleTimeout = (hours) => {
 
 function updateAccountTriggers(member = validNavyMember(), animate = false) {
   document.querySelectorAll('nav [data-route="musync"]').forEach(link => {
-    link.hidden = !member;
+    link.hidden = !member || !window.naviesCanAccessMusync();
   });
   document.querySelectorAll('.account-trigger').forEach((trigger) => {
     const guest = trigger.querySelector('.account-guest');

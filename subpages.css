@@ -610,3 +610,10 @@ body.route-space footer { background:linear-gradient(180deg,#eef3f4 0%,color-mix
 
 .editor-concert-hours { display:grid; min-width:0; gap:8px; }
 .editor-concert-hours input { width:100%; min-width:0; }
+
+.editor-user-row.editor-nva-user { grid-template-columns:minmax(0,1.3fr) minmax(0,1.5fr) auto; align-items:start; }
+.editor-nva-identity { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 8px; align-items:end; min-width:0; }
+.editor-nva-identity button { min-height:40px; padding:0 10px; border:1px solid var(--line); border-radius:10px; background:white; color:var(--ink); cursor:pointer; }
+.editor-nva-identity small { grid-column:1 / -1; overflow-wrap:anywhere; }
+.musync-login-gate [hidden] { display:none !important; }
+@media (max-width:900px) { .editor-user-row.editor-nva-user { grid-template-columns:minmax(0,1fr); } }
