@@ -26,7 +26,7 @@
   const channelLogo = `<svg class="live-channel-bug" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 50" aria-hidden="true" focusable="false">
     <text x="0" y="39" fill="#fff" font-family="Manrope, Arial, sans-serif" font-size="46" font-weight="800" textLength="168" lengthAdjust="spacingAndGlyphs">NAVIES</text>
     <g fill="var(--accent, #C77B52)">
-      <path d="M183 5h4v39h-4zM287 18h20v4h-20zM295 10h4v20h-4z"/>
+      <path d="M183 5h4v39h-4z"/>
       <text x="200" y="39" font-family="Manrope, Arial, sans-serif" font-size="39" font-weight="750">Live</text>
     </g>
   </svg>`;
