@@ -1013,3 +1013,5 @@ body:is(.route-media,.route-musync) .naviesdad-snow-trigger::after {
 @media (max-width:900px) {
   .naviesdad-season-pair { grid-column:1 / -1; }
 }
+
+.featured-show[hidden] { display:none; }

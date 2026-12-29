@@ -221,6 +221,11 @@ function localToday() {
   return `${value.year}-${value.month}-${value.day}`;
 }
 
+function concertCalendarDate(concert) {
+  const day = concert.day || new Date(Number(concert.year), Number(concert.month), 0).getDate();
+  return `${concert.year}-${String(concert.month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+}
+
 const rehearsalEventTypes = new Set(['rehearsal','extra','general']);
 function eventDateValue(event) {
   if (!event?.date) return Number.MAX_SAFE_INTEGER;
@@ -547,9 +552,13 @@ function renderHomeContent(home) {
       return link;
     }));
   }
-  const concerts = home.concerts || [];
+  const today = localToday();
+  const concerts = (home.concerts || [])
+    .filter(concert => concertCalendarDate(concert) >= today)
+    .sort((first, second) => concertCalendarDate(first).localeCompare(concertCalendarDate(second)));
   const featured = concerts[0];
   const featuredShow = document.querySelector('.featured-show');
+  if (featuredShow) featuredShow.hidden = !featured;
   if (featured && featuredShow) {
     featuredShow.querySelector('.date-block strong').textContent = featured.day || '—';
     featuredShow.querySelector('.date-block span').innerHTML = `${monthLabel(featured.month, language)}<br>${featured.year}`;
@@ -560,6 +569,14 @@ function renderHomeContent(home) {
   const list = document.querySelector('.show-list');
   if (list) {
     list.replaceChildren();
+    if (!featured) {
+      const empty = document.createElement('p');
+      empty.textContent = ({
+        ca:'Encara no hi ha concerts anunciats.', en:'No upcoming concerts announced yet.',
+        fr:'Aucun prochain concert annoncé.', it:'Nessun prossimo concerto annunciato.'
+      })[language] || 'Todavía no hay próximos conciertos anunciados.';
+      list.append(empty);
+    }
     concerts.slice(1).forEach((concert) => {
       const article = document.createElement('article');
       const time = document.createElement('time');
@@ -1940,9 +1957,7 @@ function memberEditorRow(member = {}) {
 const translationLanguageNames = { ca:'Català', en:'English', fr:'Français', it:'Italiano' };
 
 function editableConcert(concert) {
-  if (concert.id === 'sagrera-2026') return false;
-  const day = concert.day || new Date(Number(concert.year), Number(concert.month), 0).getDate();
-  return `${concert.year}-${String(concert.month).padStart(2,'0')}-${String(day).padStart(2,'0')}` >= localToday();
+  return concert.id !== 'sagrera-2026' && concertCalendarDate(concert) >= localToday();
 }
 
 function translationSourceFromEditor() {
